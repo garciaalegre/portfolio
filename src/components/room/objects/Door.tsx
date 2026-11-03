@@ -28,11 +28,13 @@ export function Door() {
         <RBox args={[0.03, 1.0, w - 0.4]} position={[0.06, height * 0.68, -w / 2]} color="#d45a6d" radius={0.02} outline={0.01} />
         <RBox args={[0.03, 0.8, w - 0.4]} position={[0.06, height * 0.25, -w / 2]} color="#d45a6d" radius={0.02} outline={0.01} />
         <Ball r={0.06} position={[0.1, height * 0.47, -w + 0.18]} color="#ffd86b" />
-        <mesh position={[0.08, height * 0.85, -w / 2]} rotation={[0, Math.PI / 2, 0]}>
-          <planeGeometry args={[0.9, 0.34]} />
-          <Toon map={doorSignTexture()} transparent />
-        </mesh>
       </group>
+
+      {/* Cartel sobre la puerta, de frente a la habitación */}
+      <mesh position={[0.28, height + 0.62, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[1.6, 0.5]} />
+        <Toon map={doorSignTexture()} transparent />
+      </mesh>
 
       {/* Felpudo */}
       <RBox args={[0.9, 0.04, 1.3]} position={[0.75, 0.02, 0]} color="#c0574f" radius={0.02} outline={0.01} />

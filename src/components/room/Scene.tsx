@@ -54,7 +54,7 @@ export function Scene({ data, reducedMotion, shadowMapSize }: Props) {
         <Corkboard experience={data.experience} />
       </Hotspot>
 
-      <Hotspot id="contact" position={DOOR_ORIGIN} labelAt={[0.3, 3.5, 0]}>
+      <Hotspot id="contact" position={DOOR_ORIGIN} labelAt={[0.5, 4.25, 0]}>
         <Door />
       </Hotspot>
 

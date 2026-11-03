@@ -1,6 +1,7 @@
-import { useFrame } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
+import { type ThreeEvent, useFrame } from '@react-three/fiber';
 import { easing } from 'maath';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { type Group, type Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { OVERVIEW } from '@/data/tour';
 import { Ball, Capsule, Cyl, Toon } from '../materials';
@@ -17,6 +18,7 @@ const vel = new Vector3();
 /**
  * Bit, el robot guía. Vuela hasta la estación activa, flota, se inclina
  * al moverse, mira a la cámara, parpadea y "habla" con la boca LED.
+ * Al hacerle clic ofrece ayuda (menú del diálogo).
  */
 export function Robot() {
   const root = useRef<Group>(null);
@@ -26,6 +28,7 @@ export function Robot() {
   const shadow = useRef<Mesh>(null);
   const flame = useRef<Mesh>(null);
   const nextBlink = useRef(1.5);
+  const [hovered, setHovered] = useState(false);
 
   const antennaMat = useMemo(() => new MeshBasicMaterial({ color: ACCENT, toneMapped: false }), []);
   const eyeMat = useMemo(() => new MeshBasicMaterial({ color: EYE, toneMapped: false }), []);
@@ -47,6 +50,8 @@ export function Robot() {
     const yaw = Math.atan2(cam.x - g.position.x, cam.z - g.position.z);
     easing.dampAngle(g.rotation, 'y', yaw, 0.25, dt);
     if (bob.current) {
+      const s = hovered ? 1.12 : 1;
+      easing.damp3(bob.current.scale, [s, s, s], 0.12, dt);
       bob.current.position.y = Math.sin(t * 2.2) * 0.09;
       easing.damp(bob.current.rotation, 'x', Math.min(Math.max(vel.length() * 0.06, 0), 0.45), 0.2, dt);
       easing.damp(bob.current.rotation, 'z', Math.sin(t * 1.3) * 0.06, 0.3, dt);
@@ -70,6 +75,21 @@ export function Robot() {
     }
   });
 
+  const onOver = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    if (useRoom.getState().mode === 'intro') return;
+    setHovered(true);
+    document.body.style.cursor = 'pointer';
+  };
+  const onOut = () => {
+    setHovered(false);
+    document.body.style.cursor = '';
+  };
+  const onClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    useRoom.getState().askRobot();
+  };
+
   return (
     <>
       <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]}>
@@ -78,7 +98,17 @@ export function Robot() {
       </mesh>
 
       <group ref={root} position={OVERVIEW.robot} scale={0.85}>
-        <group ref={bob}>
+        {hovered && (
+          <Html position={[0, 1, 0]} center zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
+            <div className="hotspot-label">¿Te ayudo?</div>
+          </Html>
+        )}
+        <group ref={bob} onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
+          {/* Zona de clic más grande que el robot: es pequeño visto desde lejos */}
+          <mesh>
+            <sphereGeometry args={[0.75, 12, 8]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
           {/* Cuerpo */}
           <Ball r={0.42} scale={[1, 0.92, 1]} color={BODY} segments={32} />
           <Cyl args={[0.43, 0.43, 0.06, 32]} position={[0, -0.08, 0]} color={ACCENT} outline={0.012} />

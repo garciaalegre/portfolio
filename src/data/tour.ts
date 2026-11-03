@@ -1,6 +1,6 @@
 import type { Profile } from './types';
 
-export type StationId = 'about' | 'projects' | 'skills' | 'education' | 'experience' | 'contact';
+export type StationId = 'about' | 'experience' | 'projects' | 'education' | 'skills' | 'contact';
 
 export type Vec3 = [number, number, number];
 
@@ -24,7 +24,7 @@ export const OVERVIEW = {
   target: [0, 1.6, -0.4] as Vec3,
   view: [1, 0.78, 1] as Vec3,
   distance: 25,
-  robot: [2.6, 2.4, 0.9] as Vec3,
+  robot: [-1.5, 2.3, -1.0] as Vec3,
 };
 
 export const ROBOT_NAME = 'Bit';
@@ -32,7 +32,8 @@ export const ROBOT_NAME = 'Bit';
 export function greetingLines(p: Profile): string[] {
   return [
     `¡Hola! Soy ${ROBOT_NAME}, el asistente de ${p.shortName}. Bienvenido a su habitación.`,
-    'Cada objeto que ves aquí cuenta algo sobre él. ¿Te hago un tour rápido?',
+    'Cada objeto que ves aquí cuenta algo sobre él. Si en algún momento te pierdes, haz clic sobre mí.',
+    '¿Te hago un tour rápido?',
   ];
 }
 
@@ -62,6 +63,20 @@ export function buildStations(p: Profile): Station[] {
       ],
     },
     {
+      id: 'experience',
+      label: 'Experiencia',
+      target: [0.9, 3.0, -4.8],
+      view: [0.45, 0.15, 1],
+      distance: 6.5,
+      robot: [-0.3, 3.1, -3.5],
+      lines: [
+        'En el corcho guarda las notas de cada sitio donde ha trabajado.',
+        current
+          ? `Lo más reciente: ${current.role} en ${current.company}.`
+          : 'De momento está buscando su primera experiencia. ¡Quizá contigo!',
+      ],
+    },
+    {
       id: 'projects',
       label: 'Proyectos',
       target: [-3.9, 1.1, 1.2],
@@ -74,18 +89,6 @@ export function buildStations(p: Profile): Station[] {
           : 'Aquí está su servidor: el laboratorio donde prueba de todo.',
         mainProject ? mainProject.summary : 'Pronto habrá proyectos publicados aquí.',
         `Tiene ${p.projects.length} proyecto${p.projects.length === 1 ? '' : 's'} en la lista. Ábrelos para ver los detalles.`,
-      ],
-    },
-    {
-      id: 'skills',
-      label: 'Conocimientos',
-      target: [3.3, 1.9, -4.2],
-      view: [0.55, 0.42, 1],
-      distance: 10.5,
-      robot: [2.1, 2.7, -2.7],
-      lines: [
-        'Cada estante de esta librería es un área de conocimiento, y cada libro una tecnología.',
-        `Los que más ha leído: ${topSkills.map((s) => s.name).join(', ')}.`,
       ],
     },
     {
@@ -103,23 +106,21 @@ export function buildStations(p: Profile): Station[] {
       ],
     },
     {
-      id: 'experience',
-      label: 'Experiencia',
-      target: [0.9, 3.0, -4.8],
-      view: [0.45, 0.15, 1],
-      distance: 6.5,
-      robot: [-0.3, 3.1, -3.5],
+      id: 'skills',
+      label: 'Conocimientos',
+      target: [3.3, 1.9, -4.2],
+      view: [0.55, 0.42, 1],
+      distance: 10.5,
+      robot: [2.1, 2.7, -2.7],
       lines: [
-        'En el corcho guarda las notas de cada sitio donde ha trabajado.',
-        current
-          ? `Lo más reciente: ${current.role} en ${current.company}.`
-          : 'De momento está buscando su primera experiencia. ¡Quizá contigo!',
+        'Cada estante de esta librería es un área de conocimiento, y cada libro una tecnología.',
+        `Los que más ha leído: ${topSkills.map((s) => s.name).join(', ')}.`,
       ],
     },
     {
       id: 'contact',
       label: 'Contacto',
-      target: [-4.6, 1.6, 3.8],
+      target: [-4.6, 2.1, 3.8],
       view: [1, 0.32, 0.25],
       distance: 10,
       robot: [-3.3, 1.9, 5.1],

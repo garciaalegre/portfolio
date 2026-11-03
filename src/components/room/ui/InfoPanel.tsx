@@ -198,14 +198,6 @@ export function InfoPanel({ data }: { data: Profile }) {
     if (panel) heading.current?.focus();
   }, [panel]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') useRoom.getState().openPanel(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
   if (!panel) return null;
   const Section = SECTIONS[panel];
   const title = panel === 'about' ? data.name : stations.find((s) => s.id === panel)?.label;

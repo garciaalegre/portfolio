@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ROBOT_NAME } from '@/data/tour';
-import { useRoom } from '../store';
-import { useRobotVoice, useTypewriter } from './hooks';
+import { roomAudio } from '../audio';
+import { CONTROLS_LINES, useRoom } from '../store';
+import { useTypewriter } from './hooks';
 
 function RobotFace() {
   return (
@@ -18,9 +19,12 @@ function RobotFace() {
 
 interface Action {
   label: string;
-  onClick: () => void;
+  onClick?: () => void;
+  href?: string;
   primary?: boolean;
 }
+
+const SPOKEN = /[a-z0-9áéíóúüñ]/i;
 
 export function DialogBox({ reducedMotion }: { reducedMotion: boolean }) {
   const mode = useRoom((s) => s.mode);
@@ -28,37 +32,57 @@ export function DialogBox({ reducedMotion }: { reducedMotion: boolean }) {
   const lineIndex = useRoom((s) => s.lineIndex);
   const stationId = useRoom((s) => s.stationId);
   const panel = useRoom((s) => s.panel);
+  const menu = useRoom((s) => s.menu);
+  const stations = useRoom((s) => s.stations);
   const [hidden, setHidden] = useState(false);
 
   const text = lines[lineIndex] ?? '';
   const { shown, done, skip } = useTypewriter(text, { instant: reducedMotion });
-  useRobotVoice(text);
 
   useEffect(() => setHidden(false), [lines]);
-  useEffect(() => useRoom.getState().setTalking(!done), [done]);
+  useEffect(() => {
+    useRoom.getState().setTalking(!done);
+    roomAudio.setTalking(!done);
+  }, [done]);
+
+  // Murmullo: un bip por letra nueva (el motor de audio limita la cadencia)
+  const last = shown[shown.length - 1];
+  useEffect(() => {
+    if (last && SPOKEN.test(last)) roomAudio.blip(last);
+  }, [shown.length, last]);
 
   const isLast = lineIndex >= lines.length - 1;
   const store = useRoom.getState;
+  const firstStation = stations[0]?.id ?? null;
+  const stationIndex = stations.findIndex((s) => s.id === stationId);
 
   const actions: Action[] = [];
   if (!done) {
     actions.push({ label: 'Saltar ▸▸', onClick: skip });
   } else if (!isLast) {
     actions.push({ label: 'Siguiente ▸', onClick: () => store().nextLine(), primary: true });
+  } else if (menu) {
+    actions.push(
+      mode === 'tour' && stationId
+        ? { label: 'Seguir el tour', onClick: () => store().goTo(stationId, 'tour'), primary: true }
+        : { label: 'Hacer el tour', onClick: () => store().goTo(firstStation, 'tour'), primary: true },
+      { label: 'Explorar por mi cuenta', onClick: () => store().goTo(null, 'explore') },
+      { label: '¿Cómo me muevo?', onClick: () => store().say(CONTROLS_LINES) },
+      { label: 'Ver CV en texto', href: '/cv' },
+    );
   } else if (mode === 'greeting') {
     actions.push(
-      { label: '¡Sí, enséñamela!', onClick: () => store().goTo('about', 'tour'), primary: true },
+      { label: '¡Sí, enséñamela!', onClick: () => store().goTo(firstStation, 'tour'), primary: true },
       { label: 'Prefiero explorar solo', onClick: () => store().goTo(null, 'explore') },
     );
   } else if (mode === 'tour') {
-    actions.push(
-      { label: 'Siguiente parada ▸', onClick: () => store().nextStation(), primary: true },
-      { label: 'Ver ficha', onClick: () => store().openPanel(stationId) },
-    );
+    actions.push({ label: 'Siguiente parada ▸', onClick: () => store().nextStation(), primary: true });
+    if (stationIndex > 0) actions.push({ label: '◂ Anterior', onClick: () => store().prevStation() });
+    actions.push({ label: 'Ver ficha', onClick: () => store().openPanel(stationId) });
   } else if (mode === 'explore' && stationId && panel !== stationId) {
     actions.push({ label: 'Ver ficha', onClick: () => store().openPanel(stationId), primary: true });
   } else if (mode === 'explore' && !stationId) {
-    actions.push({ label: 'Hacer el tour', onClick: () => store().goTo('about', 'tour') });
+    actions.push({ label: 'Hacer el tour', onClick: () => store().goTo(firstStation, 'tour') });
   }
 
   // Teclado: Enter / → para avanzar (salvo cuando el foco está en un botón)
@@ -67,7 +91,7 @@ export function DialogBox({ reducedMotion }: { reducedMotion: boolean }) {
       if (e.target instanceof HTMLElement && e.target.closest('button, a, input, textarea')) return;
       if (e.key !== 'Enter' && e.key !== 'ArrowRight') return;
       const primary = actions.find((a) => a.primary) ?? actions[0];
-      primary?.onClick();
+      primary?.onClick?.();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -90,12 +114,18 @@ export function DialogBox({ reducedMotion }: { reducedMotion: boolean }) {
         {done ? text : ''}
       </p>
       <div className="dialog-actions">
-        {actions.map((a) => (
-          <button key={a.label} type="button" className={a.primary ? 'ui-btn ui-btn--primary' : 'ui-btn'} onClick={a.onClick}>
-            {a.label}
-          </button>
-        ))}
-        {mode === 'tour' && (
+        {actions.map((a) =>
+          a.href ? (
+            <a key={a.label} className="ui-btn" href={a.href}>
+              {a.label}
+            </a>
+          ) : (
+            <button key={a.label} type="button" className={a.primary ? 'ui-btn ui-btn--primary' : 'ui-btn'} onClick={a.onClick}>
+              {a.label}
+            </button>
+          ),
+        )}
+        {mode === 'tour' && !menu && (
           <button type="button" className="ui-link" onClick={() => store().goTo(null, 'explore')}>
             Salir del tour
           </button>

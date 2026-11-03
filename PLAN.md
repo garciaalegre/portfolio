@@ -31,7 +31,7 @@ cambia en los dos sitios.
 | Modelado | **Procedural** (primitivas en código) | Cero ficheros `.glb` que descargar → carga instantánea. Cada objeto está aislado en su componente para poder **sustituirlo por un modelo de Blender** más adelante (p. ej. tu avatar real). |
 | Estado | **Zustand** | 1 KB, compartido entre el canvas 3D y la interfaz HTML (diálogos, paneles) sin re-renderizar la escena. |
 | Diálogos | HTML sobre el canvas + `aria-live` | Texto real (legible por lectores de pantalla, seleccionable, nítido), efecto máquina de escribir. |
-| Voz del robot | **Web Speech API** (opcional, apagada por defecto) | Gratis, nativa del navegador, sin servidor. |
+| Sonido | **Web Audio API**: música lo-fi generativa y murmullo del robot (apagado por defecto) | Sin ficheros de audio ni derechos de autor; cero descargas. |
 | Estilos | CSS propio con *design tokens* | Sin dependencias extra; control total del modo impresión. |
 | Proyectos GitHub | Fetch en *build* a la API pública de GitHub | Los repos con el *topic* `portfolio` aparecen solos al recompilar. Hoy no tienes ninguno: se muestran los proyectos definidos a mano (homelab) y no falla nada. |
 

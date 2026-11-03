@@ -47,7 +47,7 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
 
     // Desplazamiento del encuadre en espacio de pantalla
     const offsetX = panelOpen && !narrow ? distance * 0.11 : 0;
-    const offsetY = narrow && stationId ? -distance * 0.15 : 0;
+    const offsetY = narrow && stationId ? distance * 0.05 : 0;
     c.setFocalOffset(offsetX, offsetY, 0, !reducedMotion);
   }, [stationId, mode, width, height, stations, panelOpen, reducedMotion]);
 

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRoom } from '../store';
 
 export function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -41,23 +40,4 @@ export function useTypewriter(text: string, { cps = 42, instant = false } = {}) 
   }, [text]);
 
   return { shown: text.slice(0, count), done, skip };
-}
-
-/** Voz del robot con la Web Speech API (si el visitante la activa). */
-export function useRobotVoice(text: string) {
-  const voice = useRoom((s) => s.voice);
-
-  useEffect(() => {
-    if (!voice || !text || !('speechSynthesis' in window)) return;
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'es-ES';
-    u.pitch = 1.35;
-    u.rate = 1.05;
-    const spanish = synth.getVoices().find((v) => v.lang.startsWith('es'));
-    if (spanish) u.voice = spanish;
-    synth.speak(u);
-    return () => synth.cancel();
-  }, [text, voice]);
 }

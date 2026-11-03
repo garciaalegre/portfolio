@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import { buildStations, greetingLines } from '@/data/tour';
 import type { Profile } from '@/data/types';
+import { roomAudio } from './audio';
 import { Scene } from './Scene';
 import { useRoom } from './store';
 import { DialogBox } from './ui/DialogBox';
@@ -41,6 +42,7 @@ export default function RoomExperience({ data }: { data: Profile }) {
   const [dpr, setDpr] = useState(1.5);
   const isMobile = useMemo(() => window.matchMedia('(max-width: 768px)').matches, []);
   const mode = useRoom((s) => s.mode);
+  const sound = useRoom((s) => s.sound);
 
   useEffect(() => {
     useRoom.getState().init(buildStations(data));
@@ -70,10 +72,24 @@ export default function RoomExperience({ data }: { data: Profile }) {
     return () => window.removeEventListener('room:enter', enter);
   }, [data]);
 
+  // La música arranca al entrar (gesto del usuario) si el visitante la dejó activada
+  useEffect(() => {
+    roomAudio.setEnabled(sound && mode !== 'intro');
+  }, [sound, mode]);
+
+  // Esc: un paso atrás (cerrar ficha → vista general)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') useRoom.getState().back();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   if (!supported || !fontsReady) return null;
 
   return (
-    <div className={`room ${mode === 'intro' ? 'room--intro' : ''}`}>
+    <div className="room">
       <Canvas
         className="room-canvas"
         shadows="percentage"

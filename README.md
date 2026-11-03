@@ -56,6 +56,7 @@ src/
    ├─ Lighting.tsx       sol del atardecer, haz de luz y partículas
    ├─ materials.tsx      material cartoon (toon + contornos)
    ├─ textures.ts        texturas dibujadas con Canvas (cielo, orla, notas…)
+   ├─ audio.ts           música lo-fi y murmullo del robot (Web Audio, sin ficheros)
    ├─ objects/           Desk, Homelab, Bookshelf, WallFrames, Corkboard, Door, Window, Decor
    ├─ characters/        Avatar, Robot
    └─ ui/                DialogBox, InfoPanel, TopBar
@@ -67,7 +68,7 @@ src/
   Cada objeto es un componente: puedes sustituir cualquiera por un `.glb` hecho en Blender.
 - La luz del sol entra **de verdad** por el hueco de la ventana (sombras en tiempo real) y un
   techo invisible evita que ilumine el resto: por eso se dibuja el recuadro de luz en el suelo.
-- Accesibilidad: chips de navegación por teclado, `Esc` cierra la ficha, `Enter`/`→` avanzan el
+- Accesibilidad: chips de navegación por teclado, `Esc` cierra la ficha y vuelve a la vista general, `Enter`/`→` avanzan el
   diálogo, texto real con `aria-live`, `prefers-reduced-motion` respetado y modo CV siempre a mano.
 
 ## Despliegue gratis con tu dominio `.dev`

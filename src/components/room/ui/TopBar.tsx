@@ -6,8 +6,9 @@ export function TopBar({ data }: { data: Profile }) {
   const mode = useRoom((s) => s.mode);
   const stations = useRoom((s) => s.stations);
   const stationId = useRoom((s) => s.stationId);
-  const voice = useRoom((s) => s.voice);
-  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  const panel = useRoom((s) => s.panel);
+  const sound = useRoom((s) => s.sound);
+  const canGoBack = stationId !== null || panel !== null || mode === 'tour';
 
   if (mode === 'intro') return null;
 
@@ -17,6 +18,17 @@ export function TopBar({ data }: { data: Profile }) {
         <strong>{data.shortName}</strong>
         <span>{data.role}</span>
       </button>
+
+      {canGoBack && (
+        <button
+          type="button"
+          className="ui-btn ui-btn--small back-btn"
+          onClick={() => useRoom.getState().back()}
+          title={panel ? 'Cerrar la ficha (Esc)' : 'Volver a la vista general (Esc)'}
+        >
+          ← Volver
+        </button>
+      )}
 
       <nav className="chips" aria-label="Secciones de la habitación">
         {stations.map((s) => (
@@ -33,18 +45,16 @@ export function TopBar({ data }: { data: Profile }) {
       </nav>
 
       <div className="topbar-actions">
-        {canSpeak && (
-          <button
-            type="button"
-            className="icon-btn"
-            aria-pressed={voice}
-            aria-label={voice ? 'Silenciar al robot' : 'Activar la voz del robot'}
-            title={voice ? 'Silenciar al robot' : 'Activar la voz del robot'}
-            onClick={() => useRoom.getState().toggleVoice()}
-          >
-            {voice ? '🔊' : '🔇'}
-          </button>
-        )}
+        <button
+          type="button"
+          className="icon-btn"
+          aria-pressed={sound}
+          aria-label={sound ? 'Quitar la música' : 'Poner música'}
+          title={sound ? 'Quitar la música' : 'Poner música'}
+          onClick={() => useRoom.getState().toggleSound()}
+        >
+          {sound ? '🔊' : '🔇'}
+        </button>
         <a className="ui-btn ui-btn--small" href="/cv">
           Modo CV
         </a>

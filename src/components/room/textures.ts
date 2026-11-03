@@ -215,15 +215,39 @@ export const noteTexture = (heading: string, body: string, color: string) =>
 
 export const doorSignTexture = () =>
   cached('door-sign', () =>
-    makeTexture(256, 96, (ctx) => {
+    makeTexture(512, 160, (ctx) => {
       ctx.fillStyle = '#fff6ec';
+      ctx.strokeStyle = '#2a1730';
+      ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.roundRect(4, 4, 248, 88, 20);
+      ctx.roundRect(6, 6, 500, 148, 34);
       ctx.fill();
-      ctx.fillStyle = '#d9534f';
+      ctx.stroke();
+
+      // Sobre de carta
+      ctx.fillStyle = '#e46a7c';
+      ctx.beginPath();
+      ctx.roundRect(40, 46, 96, 68, 10);
+      ctx.fill();
+      ctx.strokeStyle = '#fff6ec';
+      ctx.lineWidth = 6;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(48, 54);
+      ctx.lineTo(88, 86);
+      ctx.lineTo(128, 54);
+      ctx.stroke();
+
+      // El texto se encoge si no cabe, para que nunca salga cortado
+      ctx.fillStyle = '#2a1730';
       ctx.textAlign = 'center';
-      ctx.font = `700 40px ${DISPLAY_FONT}`;
-      ctx.fillText('¡HABLEMOS!', 128, 62);
+      ctx.textBaseline = 'middle';
+      let size = 64;
+      do {
+        ctx.font = `700 ${size}px ${DISPLAY_FONT}`;
+        size -= 2;
+      } while (ctx.measureText('CONTACTO').width > 320 && size > 20);
+      ctx.fillText('CONTACTO', 316, 84);
     }),
   );
 
