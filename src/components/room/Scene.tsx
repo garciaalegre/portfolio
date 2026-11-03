@@ -13,6 +13,7 @@ import { Homelab } from './objects/Homelab';
 import { Diplomas, Poster } from './objects/WallFrames';
 import { Window } from './objects/Window';
 import { Room } from './Room';
+import { ShadowScheduler } from './shadows';
 
 interface Props {
   data: Profile;
@@ -59,6 +60,7 @@ export function Scene({ data, reducedMotion, shadowMapSize }: Props) {
       </Hotspot>
 
       <Robot />
+      <ShadowScheduler />
       <CameraRig reducedMotion={reducedMotion} />
     </>
   );

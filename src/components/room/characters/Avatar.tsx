@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import type { Group } from 'three';
 import type { AvatarLook } from '@/data/types';
 import { Ball, Capsule, INK, RBox, Toon } from '../materials';
+import { invalidateShadows } from '../shadows';
 import { useRoom } from '../store';
 
 /**
@@ -33,6 +34,7 @@ export function Avatar({ look }: { look: AvatarLook }) {
       // El brazo izquierdo (-x) se abre hacia fuera con rotaciones negativas
       const target = waving ? -2.55 - Math.sin(t * 9) * 0.35 : -0.12;
       easing.damp(waveArm.current.rotation, 'z', target, 0.15, dt);
+      if (waving || Math.abs(waveArm.current.rotation.z - target) > 0.01) invalidateShadows();
     }
     if (otherArm.current) otherArm.current.rotation.z = 0.12 + Math.sin(t * 2) * 0.03;
 

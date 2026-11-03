@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import { type Group, type Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { OVERVIEW } from '@/data/tour';
 import { Ball, Capsule, Cyl, Toon } from '../materials';
+import { invalidateShadows } from '../shadows';
 import { useRoom } from '../store';
 
 const BODY = '#fff3e6';
@@ -44,6 +45,7 @@ export function Robot() {
     lastPos.copy(g.position);
     easing.damp3(g.position, target, 0.55, dt);
     vel.subVectors(g.position, lastPos).divideScalar(Math.max(dt, 1e-3));
+    if (vel.lengthSq() > 0.0025) invalidateShadows();
 
     // Mira hacia la cámara (solo giro horizontal) y se inclina según la velocidad
     const cam = state.camera.position;

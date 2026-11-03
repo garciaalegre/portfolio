@@ -4,6 +4,7 @@ import { easing } from 'maath';
 import { type ReactNode, useRef } from 'react';
 import type { Group, Mesh } from 'three';
 import type { StationId, Vec3 } from '@/data/tour';
+import { invalidateShadows } from './shadows';
 import { useRoom } from './store';
 
 interface Props {
@@ -45,7 +46,12 @@ export function Hotspot({ id, labelAt, position, rotation, children }: Props) {
   useFrame((state, dt) => {
     if (group.current) {
       const s = hovered && !active ? 1.035 : 1;
-      easing.damp3(group.current.scale, [s, s, s], 0.12, dt);
+      if (Math.abs(group.current.scale.x - s) > 0.0005) {
+        easing.damp3(group.current.scale, [s, s, s], 0.12, dt);
+        invalidateShadows();
+      } else if (group.current.scale.x !== s) {
+        group.current.scale.setScalar(s);
+      }
     }
     if (marker.current) {
       const t = state.clock.elapsedTime;

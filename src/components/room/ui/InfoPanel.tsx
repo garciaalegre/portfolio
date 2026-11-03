@@ -199,6 +199,12 @@ export function InfoPanel({ data }: { data: Profile }) {
   }, [panel]);
 
   if (!panel) return null;
+  // Fuera del tour, cerrar la ficha devuelve a la vista general; en el tour se sigue en la parada
+  const close = () => {
+    const s = useRoom.getState();
+    if (s.mode === 'tour') s.openPanel(null);
+    else s.goTo(null, 'explore');
+  };
   const Section = SECTIONS[panel];
   const title = panel === 'about' ? data.name : stations.find((s) => s.id === panel)?.label;
 
@@ -208,7 +214,7 @@ export function InfoPanel({ data }: { data: Profile }) {
         <h2 id="panel-title" ref={heading} tabIndex={-1}>
           {title}
         </h2>
-        <button type="button" className="panel-close" aria-label="Cerrar ficha" onClick={() => useRoom.getState().openPanel(null)}>
+        <button type="button" className="panel-close" aria-label="Cerrar ficha" onClick={close}>
           ×
         </button>
       </header>
