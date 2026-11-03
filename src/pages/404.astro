@@ -1,0 +1,28 @@
+---
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="Página no encontrada" description="Esta habitación no existe.">
+  <main>
+    <p class="code">404</p>
+    <h1>Te has perdido por el pasillo</h1>
+    <p>Esta habitación no existe. El robot te espera en la principal.</p>
+    <p><a class="btn btn-primary" href="/">Volver a la habitación</a> <a href="/cv">o ver el CV</a></p>
+  </main>
+</Base>
+
+<style>
+  main {
+    min-height: 100dvh;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    padding: 16px;
+    gap: 0.5rem;
+  }
+  .code {
+    margin: 0;
+    font: 700 5rem var(--font-display);
+    color: var(--accent);
+  }
+</style>

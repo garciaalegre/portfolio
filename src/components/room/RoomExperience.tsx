@@ -1,0 +1,104 @@
+import { PerformanceMonitor } from '@react-three/drei';
+import { Canvas } from '@react-three/fiber';
+import { useEffect, useMemo, useState } from 'react';
+import { buildStations, greetingLines } from '@/data/tour';
+import type { Profile } from '@/data/types';
+import { Scene } from './Scene';
+import { useRoom } from './store';
+import { DialogBox } from './ui/DialogBox';
+import { useReducedMotion } from './ui/hooks';
+import { InfoPanel } from './ui/InfoPanel';
+import { TopBar } from './ui/TopBar';
+import './room.css';
+
+declare global {
+  interface Window {
+    __roomReady?: boolean;
+    __roomEnter?: boolean;
+  }
+}
+
+function hasWebGL() {
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Isla React de la portada. Se comunica con el HTML estático de la página
+ * (index.astro) mediante eventos del DOM:
+ *   room:ready       → la escena ya se ha dibujado; el botón "Entrar" se activa
+ *   room:unsupported → no hay WebGL; la portada recomienda el modo CV
+ *   room:enter       → el visitante ha pulsado "Entrar"
+ */
+export default function RoomExperience({ data }: { data: Profile }) {
+  const reducedMotion = useReducedMotion();
+  const [supported] = useState(hasWebGL);
+  const [fontsReady, setFontsReady] = useState(false);
+  const [dpr, setDpr] = useState(1.5);
+  const isMobile = useMemo(() => window.matchMedia('(max-width: 768px)').matches, []);
+  const mode = useRoom((s) => s.mode);
+
+  useEffect(() => {
+    useRoom.getState().init(buildStations(data));
+  }, [data]);
+
+  useEffect(() => {
+    if (!supported) {
+      window.dispatchEvent(new Event('room:unsupported'));
+      return;
+    }
+    // Las texturas con texto se dibujan con la fuente del sitio: hay que esperarla
+    Promise.race([
+      document.fonts.load('600 20px "Fredoka Variable"'),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]).finally(() => setFontsReady(true));
+  }, [supported]);
+
+  useEffect(() => {
+    const enter = () => {
+      const s = useRoom.getState();
+      if (s.mode !== 'intro') return;
+      s.setMode('greeting');
+      s.say(greetingLines(data));
+    };
+    if (window.__roomEnter) enter();
+    window.addEventListener('room:enter', enter);
+    return () => window.removeEventListener('room:enter', enter);
+  }, [data]);
+
+  if (!supported || !fontsReady) return null;
+
+  return (
+    <div className={`room ${mode === 'intro' ? 'room--intro' : ''}`}>
+      <Canvas
+        className="room-canvas"
+        shadows="percentage"
+        flat
+        dpr={[1, dpr]}
+        camera={{ fov: 30, near: 0.5, far: 150, position: [22, 19, 22] }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        onCreated={() => {
+          // Dos frames para asegurarnos de que ya hay algo pintado
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              window.__roomReady = true;
+              window.dispatchEvent(new Event('room:ready'));
+            }),
+          );
+        }}
+        onPointerMissed={() => useRoom.getState().setHovered(null)}
+      >
+        <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(2)} />
+        <Scene data={data} reducedMotion={reducedMotion} shadowMapSize={isMobile ? 1024 : 2048} />
+      </Canvas>
+
+      <TopBar data={data} />
+      <DialogBox reducedMotion={reducedMotion} />
+      <InfoPanel data={data} />
+    </div>
+  );
+}
