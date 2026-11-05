@@ -47,7 +47,8 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
 
     // Desplazamiento del encuadre en espacio de pantalla
     const offsetX = panelOpen && !narrow ? distance * 0.11 : 0;
-    const offsetY = narrow && stationId ? distance * 0.05 : 0;
+    // En pantallas estrechas la ficha es una hoja inferior: el objeto sube a la franja libre
+    const offsetY = narrow && stationId ? distance * (panelOpen ? 0.12 : 0.05) : 0;
     c.setFocalOffset(offsetX, offsetY, 0, !reducedMotion);
   }, [stationId, mode, width, height, stations, panelOpen, reducedMotion]);
 

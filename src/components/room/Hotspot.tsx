@@ -24,10 +24,9 @@ export function selectStation(id: StationId) {
     goTo(id, 'tour');
     return;
   }
+  // Explorando por libre, la ficha se abre directamente
   goTo(id, 'explore');
-  // En escritorio la ficha se abre al lado; en móvil taparía la escena, así que
-  // primero habla el robot y la ficha se abre con "Ver ficha".
-  if (window.matchMedia('(min-width: 861px)').matches) openPanel(id);
+  openPanel(id);
 }
 
 /**
