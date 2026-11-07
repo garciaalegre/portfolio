@@ -1,8 +1,17 @@
 import { useEffect, useRef } from 'react';
 import type { StationId } from '@/data/tour';
 import type { Profile } from '@/data/types';
-import { formatRange, STATUS_LABEL } from '@/lib/format';
+import { type Lang, ROUTES } from '@/i18n';
+import type { UI } from '@/i18n/ui';
+import { formatMonth, formatRange, statusLabel } from '@/lib/format';
 import { useRoom } from '../store';
+import { useT } from './useT';
+
+interface SectionProps {
+  p: Profile;
+  t: UI;
+  lang: Lang;
+}
 
 function Tags({ items }: { items: string[] }) {
   if (!items.length) return null;
@@ -15,7 +24,7 @@ function Tags({ items }: { items: string[] }) {
   );
 }
 
-function About({ p }: { p: Profile }) {
+function About({ p, t }: SectionProps) {
   return (
     <>
       <p className="panel-lead">{p.tagline}</p>
@@ -30,7 +39,7 @@ function About({ p }: { p: Profile }) {
           </div>
         ))}
         <div>
-          <dt>Idiomas</dt>
+          <dt>{t.languages}</dt>
           <dd>{p.languages.map((l) => `${l.name} (${l.level})`).join(' · ')}</dd>
         </div>
       </dl>
@@ -38,14 +47,14 @@ function About({ p }: { p: Profile }) {
   );
 }
 
-function Projects({ p }: { p: Profile }) {
+function Projects({ p, t, lang }: SectionProps) {
   return (
     <>
       {p.projects.map((pr) => (
         <article className="card" key={pr.name}>
           <header className="card-head">
             <h3>{pr.name}</h3>
-            <span className={`status status-${pr.status}`}>{STATUS_LABEL[pr.status]}</span>
+            <span className={`status status-${pr.status}`}>{statusLabel(pr.status, lang)}</span>
           </header>
           <p>{pr.summary}</p>
           {pr.highlights.length > 0 && (
@@ -60,24 +69,24 @@ function Projects({ p }: { p: Profile }) {
             <p className="card-links">
               {pr.repo && (
                 <a href={pr.repo} target="_blank" rel="noopener">
-                  Código ↗
+                  {t.code} ↗
                 </a>
               )}
               {pr.demo && (
                 <a href={pr.demo} target="_blank" rel="noopener">
-                  Demo ↗
+                  {t.demo} ↗
                 </a>
               )}
             </p>
           )}
         </article>
       ))}
-      <p className="muted small">Los repositorios de GitHub con el topic «portfolio» aparecen aquí automáticamente.</p>
+      <p className="muted small">{t.githubAuto}</p>
     </>
   );
 }
 
-function Skills({ p }: { p: Profile }) {
+function Skills({ p, t }: SectionProps) {
   return (
     <>
       {p.skills.map((g) => (
@@ -90,7 +99,7 @@ function Skills({ p }: { p: Profile }) {
             {g.items.map((s) => (
               <li key={s.name}>
                 <span>{s.name}</span>
-                <span className="meter" role="img" aria-label={`Nivel ${s.level} de 5`}>
+                <span className="meter" role="img" aria-label={t.level(s.level)}>
                   {[1, 2, 3, 4, 5].map((n) => (
                     <i key={n} className={n <= s.level ? 'on' : ''} style={n <= s.level ? { background: g.color } : undefined} />
                   ))}
@@ -104,25 +113,25 @@ function Skills({ p }: { p: Profile }) {
   );
 }
 
-function Education({ p }: { p: Profile }) {
+function Education({ p, t, lang }: SectionProps) {
   return (
     <>
       {p.education.map((ed) => (
         <article className="card" key={ed.title}>
           <h3>{ed.title}</h3>
           <p className="muted">
-            {ed.center} · {formatRange(ed.start, ed.end)}
+            {ed.center} · {formatRange(ed.start, ed.end, lang)}
           </p>
           {ed.notes && <p>{ed.notes}</p>}
         </article>
       ))}
       {p.certifications.length > 0 && (
         <>
-          <h3 className="panel-sub">Certificaciones</h3>
+          <h3 className="panel-sub">{t.certifications}</h3>
           <ul>
             {p.certifications.map((c) => (
               <li key={c.name}>
-                {c.url ? <a href={c.url}>{c.name}</a> : c.name} — {c.issuer} ({c.date})
+                {c.url ? <a href={c.url}>{c.name}</a> : c.name} — {c.issuer} ({formatMonth(c.date, lang)})
               </li>
             ))}
           </ul>
@@ -132,8 +141,8 @@ function Education({ p }: { p: Profile }) {
   );
 }
 
-function Experience({ p }: { p: Profile }) {
-  if (!p.experience.length) return <p>Aún sin experiencia profesional: ¡buscando la primera!</p>;
+function Experience({ p, t, lang }: SectionProps) {
+  if (!p.experience.length) return <p>{t.noExperiencePanel}</p>;
   return (
     <ol className="timeline">
       {p.experience.map((e) => (
@@ -141,7 +150,7 @@ function Experience({ p }: { p: Profile }) {
           <article className="card">
             <h3>{e.role}</h3>
             <p className="muted">
-              {e.company} · {e.location} · {formatRange(e.start, e.end)}
+              {e.company} · {e.location} · {formatRange(e.start, e.end, lang)}
             </p>
             <p>{e.summary}</p>
             <ul>
@@ -157,10 +166,10 @@ function Experience({ p }: { p: Profile }) {
   );
 }
 
-function Contact({ p }: { p: Profile }) {
+function Contact({ p, t, lang }: SectionProps) {
   return (
     <>
-      <p className="panel-lead">¿Hablamos? Respondo rápido.</p>
+      <p className="panel-lead">{t.contactLead}</p>
       <a className="ui-btn ui-btn--primary ui-btn--block" href={`mailto:${p.email}`}>
         ✉️ {p.email}
       </a>
@@ -173,14 +182,14 @@ function Contact({ p }: { p: Profile }) {
           </li>
         ))}
         <li>
-          <a href="/cv">Ver / descargar CV</a>
+          <a href={ROUTES.cv[lang]}>{t.downloadCv}</a>
         </li>
       </ul>
     </>
   );
 }
 
-const SECTIONS: Record<StationId, (props: { p: Profile }) => React.JSX.Element> = {
+const SECTIONS: Record<StationId, (props: SectionProps) => React.JSX.Element> = {
   about: About,
   projects: Projects,
   skills: Skills,
@@ -193,6 +202,8 @@ export function InfoPanel({ data }: { data: Profile }) {
   const panel = useRoom((s) => s.panel);
   const stations = useRoom((s) => s.stations);
   const heading = useRef<HTMLHeadingElement>(null);
+  const lang = useRoom((s) => s.lang);
+  const t = useT();
 
   useEffect(() => {
     if (panel) heading.current?.focus();
@@ -214,12 +225,12 @@ export function InfoPanel({ data }: { data: Profile }) {
         <h2 id="panel-title" ref={heading} tabIndex={-1}>
           {title}
         </h2>
-        <button type="button" className="panel-close" aria-label="Cerrar ficha" onClick={close}>
+        <button type="button" className="panel-close" aria-label={t.closePanel} onClick={close}>
           ×
         </button>
       </header>
       <div className="panel-body">
-        <Section p={data} />
+        <Section p={data} t={t} lang={lang} />
       </div>
     </aside>
   );

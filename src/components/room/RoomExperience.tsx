@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import { buildStations, greetingLines } from '@/data/tour';
 import type { Profile } from '@/data/types';
+import type { Lang } from '@/i18n';
 import { roomAudio } from './audio';
 import { Scene } from './Scene';
 import { useRoom } from './store';
@@ -16,7 +17,15 @@ declare global {
   interface Window {
     __roomReady?: boolean;
     __roomEnter?: boolean;
+    __roomProgress?: number;
   }
+}
+
+/** Avance de la carga (0–1) para la barra de la portada. */
+function reportProgress(value: number) {
+  if ((window.__roomProgress ?? 0) >= value) return;
+  window.__roomProgress = value;
+  window.dispatchEvent(new CustomEvent('room:progress', { detail: value }));
 }
 
 function hasWebGL() {
@@ -31,11 +40,12 @@ function hasWebGL() {
 /**
  * Isla React de la portada. Se comunica con el HTML estático de la página
  * (index.astro) mediante eventos del DOM:
+ *   room:progress    → avance de la carga (0–1) para la barra de la portada
  *   room:ready       → la escena ya se ha dibujado; el botón "Entrar" se activa
  *   room:unsupported → no hay WebGL; la portada recomienda el modo CV
  *   room:enter       → el visitante ha pulsado "Entrar"
  */
-export default function RoomExperience({ data }: { data: Profile }) {
+export default function RoomExperience({ data, lang }: { data: Profile; lang: Lang }) {
   const reducedMotion = useReducedMotion();
   const [supported] = useState(hasWebGL);
   const [fontsReady, setFontsReady] = useState(false);
@@ -45,8 +55,10 @@ export default function RoomExperience({ data }: { data: Profile }) {
   const sound = useRoom((s) => s.sound);
 
   useEffect(() => {
-    useRoom.getState().init(buildStations(data));
-  }, [data]);
+    useRoom.getState().init(buildStations(data, lang), lang);
+    // El código de la escena ya se ha descargado y ejecutado
+    reportProgress(0.5);
+  }, [data, lang]);
 
   useEffect(() => {
     if (!supported) {
@@ -57,7 +69,10 @@ export default function RoomExperience({ data }: { data: Profile }) {
     Promise.race([
       document.fonts.load('600 20px "Fredoka Variable"'),
       new Promise((r) => setTimeout(r, 1500)),
-    ]).finally(() => setFontsReady(true));
+    ]).finally(() => {
+      reportProgress(0.7);
+      setFontsReady(true);
+    });
   }, [supported]);
 
   useEffect(() => {
@@ -65,12 +80,12 @@ export default function RoomExperience({ data }: { data: Profile }) {
       const s = useRoom.getState();
       if (s.mode !== 'intro') return;
       s.setMode('greeting');
-      s.say(greetingLines(data));
+      s.say(greetingLines(data, lang));
     };
     if (window.__roomEnter) enter();
     window.addEventListener('room:enter', enter);
     return () => window.removeEventListener('room:enter', enter);
-  }, [data]);
+  }, [data, lang]);
 
   // La música arranca al entrar (gesto del usuario) si el visitante la dejó activada
   useEffect(() => {
@@ -98,9 +113,11 @@ export default function RoomExperience({ data }: { data: Profile }) {
         camera={{ fov: 30, near: 0.5, far: 150, position: [22, 19, 22] }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         onCreated={() => {
+          reportProgress(0.9);
           // Dos frames para asegurarnos de que ya hay algo pintado
           requestAnimationFrame(() =>
             requestAnimationFrame(() => {
+              reportProgress(1);
               window.__roomReady = true;
               window.dispatchEvent(new Event('room:ready'));
             }),

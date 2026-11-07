@@ -1,16 +1,21 @@
 ---
 import { existsSync } from 'node:fs';
 import '@/styles/global.css';
-import { profile } from '@/data/profile';
+import { getProfile } from '@/data/profile';
+import { LANGS, LOCALE, type Lang, otherLang, type Route, ROUTES } from '@/i18n';
 
 interface Props {
   title: string;
   description: string;
+  lang: Lang;
+  /** Página equivalente en el otro idioma (para hreflang). Sin ella no se enlaza. */
+  route?: Route;
   /** Fuerza el tema de color (la habitación siempre es "atardecer") */
   theme?: 'light' | 'dark';
 }
 
-const { title, description, theme } = Astro.props;
+const { title, description, lang, route, theme } = Astro.props;
+const profile = getProfile(lang);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Imagen para compartir en redes (1200×630). Solo se enlaza si existe.
 const ogImage = existsSync('public/og.png') ? new URL('/og.png', Astro.site) : null;
@@ -27,13 +32,18 @@ const personSchema = {
 ---
 
 <!doctype html>
-<html lang="es" data-theme={theme}>
+<html lang={lang} data-theme={theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {
+      route &&
+        LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(ROUTES[route][l], Astro.site)} />)
+    }
+    {route && <link rel="alternate" hreflang="x-default" href={new URL(ROUTES[route].es, Astro.site)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#2d1b4e" />
@@ -43,7 +53,8 @@ const personSchema = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale" content={LOCALE[lang]} />
+    <meta property="og:locale:alternate" content={LOCALE[otherLang(lang)]} />
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 
     <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />

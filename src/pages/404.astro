@@ -2,12 +2,13 @@
 import Base from '@/layouts/Base.astro';
 ---
 
-<Base title="Página no encontrada" description="Esta habitación no existe.">
+<Base title="Página no encontrada · Page not found" description="Esta habitación no existe. This room doesn’t exist." lang="es">
   <main>
     <p class="code">404</p>
     <h1>Te has perdido por el pasillo</h1>
     <p>Esta habitación no existe. El robot te espera en la principal.</p>
-    <p><a class="btn btn-primary" href="/">Volver a la habitación</a> <a href="/cv">o ver el CV</a></p>
+    <p><a class="btn btn-primary" href="/">Volver a la habitación</a> <a href="/cv/">o ver el CV</a></p>
+    <p class="en" lang="en">Lost in the hallway? <a href="/en/">Back to the room</a> or <a href="/en/cv/">read the CV</a>.</p>
   </main>
 </Base>
 
@@ -19,6 +20,9 @@ import Base from '@/layouts/Base.astro';
     text-align: center;
     padding: 16px;
     gap: 0.5rem;
+  }
+  .en {
+    color: var(--muted);
   }
   .code {
     margin: 0;

@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { easing } from 'maath';
-import { useRef } from 'react';
-import type { Group } from 'three';
+import { useMemo, useRef } from 'react';
+import { Color, type Group } from 'three';
 import type { AvatarLook } from '@/data/types';
 import { Ball, Capsule, INK, RBox, Toon } from '../materials';
 import { invalidateShadows } from '../shadows';
@@ -19,6 +19,8 @@ export function Avatar({ look }: { look: AvatarLook }) {
   const otherArm = useRef<Group>(null);
   const eyes = useRef<Group>(null);
   const nextBlink = useRef(2);
+  // Degradado de los laterales: el color del pelo mezclado con la piel
+  const fade = useMemo(() => `#${new Color(look.hair).lerp(new Color(look.skin), 0.3).getHexString()}`, [look.hair, look.skin]);
 
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime;
@@ -90,15 +92,28 @@ export function Avatar({ look }: { look: AvatarLook }) {
           <Ball r={0.08} position={[-0.41, -0.02, 0]} color={look.skin} outline={0.012} />
           <Ball r={0.08} position={[0.41, -0.02, 0]} color={look.skin} outline={0.012} />
 
-          {/* Pelo: casquete inclinado hacia atrás + flequillo */}
-          <mesh rotation={[-0.45, 0, 0]} scale={[1.05, 1, 1.03]} castShadow>
-            <sphereGeometry args={[0.45, 32, 24, 0, Math.PI * 2, 0, 1.75]} />
+          {/* Pelo corto con degradado: laterales rapados + parte de arriba algo más larga */}
+          <mesh rotation={[-0.32, 0, 0]} scale={[1.01, 0.96, 0.97]}>
+            <sphereGeometry args={[0.43, 32, 24, 0, Math.PI * 2, 0, 1.6]} />
+            <Toon color={fade} />
+          </mesh>
+          <mesh rotation={[-0.4, 0, 0]} scale={[1.04, 1, 1.03]} castShadow>
+            <sphereGeometry args={[0.45, 32, 24, 0, Math.PI * 2, 0, 1.08]} />
             <Toon color={look.hair} />
           </mesh>
-          {[-0.2, -0.05, 0.1, 0.22].map((x, i) => (
-            <mesh key={x} position={[x, 0.24 - (i % 2) * 0.03, 0.31]} rotation={[0.5, 0, x * 1.2]} scale={[1, 0.6, 0.6]}>
-              <sphereGeometry args={[0.13, 12, 10]} />
+          {/* Tupé corto hacia delante */}
+          {[-0.15, 0, 0.15].map((x) => (
+            <mesh key={x} position={[x, 0.33, 0.24]} rotation={[0.9, 0, x * 0.8]} scale={[1.25, 0.55, 0.75]}>
+              <sphereGeometry args={[0.11, 12, 10]} />
               <Toon color={look.hair} />
+            </mesh>
+          ))}
+
+          {/* Cejas pobladas */}
+          {[-0.14, 0.14].map((x) => (
+            <mesh key={x} position={[x, 0.155, 0.385]} rotation={[-0.25, 0, x > 0 ? -0.12 : 0.12]}>
+              <boxGeometry args={[0.13, 0.032, 0.03]} />
+              <meshBasicMaterial color={look.hair} />
             </mesh>
           ))}
 
@@ -128,13 +143,27 @@ export function Avatar({ look }: { look: AvatarLook }) {
             <meshBasicMaterial color={INK} />
           </mesh>
 
-          {look.glasses &&
-            [-0.14, 0.14].map((x) => (
-              <mesh key={x} position={[x, 0.02, 0.41]}>
-                <torusGeometry args={[0.1, 0.014, 8, 24]} />
+          {look.glasses && (
+            <group position={[0, 0.02, 0.41]}>
+              {[-0.14, 0.14].map((x) => (
+                <mesh key={x} position={[x, 0, 0]}>
+                  <torusGeometry args={[0.1, 0.014, 8, 24]} />
+                  <meshBasicMaterial color={INK} />
+                </mesh>
+              ))}
+              {/* Puente y patillas */}
+              <mesh position={[0, 0.01, 0]}>
+                <boxGeometry args={[0.08, 0.02, 0.02]} />
                 <meshBasicMaterial color={INK} />
               </mesh>
-            ))}
+              {[-1, 1].map((side) => (
+                <mesh key={side} position={[side * 0.335, 0.01, -0.18]} rotation={[0, side * 1.15, 0]}>
+                  <boxGeometry args={[0.4, 0.018, 0.018]} />
+                  <meshBasicMaterial color={INK} />
+                </mesh>
+              ))}
+            </group>
+          )}
         </group>
       </group>
     </group>

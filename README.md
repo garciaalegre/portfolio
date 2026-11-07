@@ -15,7 +15,8 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:4321 (habitación) y http://localhost:4321/cv (CV).
+Abre http://localhost:4321 (habitación) y http://localhost:4321/cv/ (CV).
+La versión en inglés está en http://localhost:4321/en/ y http://localhost:4321/en/cv/.
 
 | Comando | Qué hace |
 |---|---|
@@ -26,13 +27,15 @@ Abre http://localhost:4321 (habitación) y http://localhost:4321/cv (CV).
 
 ## Personalizar (lo primero que tienes que hacer)
 
-1. **Tus datos** → [src/data/profile.ts](src/data/profile.ts). Busca `TODO`. Todo lo que ves en la
-   habitación y en el CV sale de este fichero: experiencia, proyectos, formación, conocimientos…
+1. **Tus datos** → [src/data/profile.ts](src/data/profile.ts). Todo lo que ves en la habitación y en
+   el CV, en los dos idiomas, sale de este fichero. Los textos que cambian de idioma se escriben como
+   `{ es: '…', en: '…' }`; lo que es igual (fechas, niveles, "Docker") va tal cual.
 2. **Tu avatar** → `profile.avatar`: color de piel, pelo, sudadera, pantalón, zapatillas y gafas.
 3. **Tu dominio** → `SITE` en [astro.config.mjs](astro.config.mjs).
-4. **El guion del robot** → [src/data/tour.ts](src/data/tour.ts). Las frases se generan a partir de tu
-   perfil, pero puedes reescribirlas a tu gusto.
-5. **Imagen para compartir** (opcional, recomendable para LinkedIn): guarda una captura de 1200×630 px
+4. **El guion del robot** → [src/data/tour.ts](src/data/tour.ts), un bloque por idioma. Las frases se
+   generan a partir de tu perfil, pero puedes reescribirlas a tu gusto.
+5. **Textos de la interfaz** (botones, títulos del CV…) → [src/i18n/ui.ts](src/i18n/ui.ts).
+6. **Imagen para compartir** (opcional, recomendable para LinkedIn): guarda una captura de 1200×630 px
    como `public/og.png`. Si existe, se enlaza automáticamente.
 
 ### Proyectos de GitHub automáticos
@@ -46,8 +49,10 @@ Si la API falla, el build sigue con los proyectos escritos a mano.
 ```
 src/
 ├─ data/                 profile.ts (tus datos) · tour.ts (guion y cámaras) · types.ts
+├─ i18n/                 index.ts (idiomas, rutas, localize) · ui.ts (textos de la interfaz)
 ├─ lib/                  github.ts (repos en build) · content.ts · format.ts
-├─ pages/                index.astro (portada + habitación) · cv.astro · 404.astro
+├─ pages/                index.astro · cv.astro · en/ (lo mismo en inglés) · 404.astro
+├─ components/pages/     Home.astro y CvPage.astro, compartidas por los dos idiomas
 └─ components/room/
    ├─ RoomExperience.tsx Canvas + interfaz (isla React)
    ├─ Scene.tsx          disposición de la habitación
@@ -104,7 +109,6 @@ Para un sitio estático es matar moscas a cañonazos: tú mantienes el SO, el TL
 
 ## Ideas para seguir
 
-- Versión en inglés (la estructura de datos lo permite).
 - Avatar hecho en Blender a tu imagen.
 - "Pregúntale al robot": un Cloudflare Worker con un LLM y tu CV como contexto (con límite de uso).
 - Publicar el homelab (configs, docker-compose, diagramas) como primer repo con topic `portfolio`.

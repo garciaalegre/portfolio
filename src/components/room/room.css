@@ -140,8 +140,17 @@
   background: #ffd86b;
   color: #2a1730;
 }
-.back-btn {
+/* Botones de la barra: fondo opaco para leerse sobre cualquier parte de la escena */
+.topbar .ui-btn:not(.ui-btn--primary),
+.topbar .icon-btn {
   background: var(--glass-strong);
+  color: var(--ink);
+}
+.topbar .ui-btn:not(.ui-btn--primary):hover,
+.topbar .icon-btn:hover {
+  background: rgb(60 36 88 / 0.95);
+}
+.back-btn {
   animation: fade-in 0.2s ease both;
 }
 .topbar-actions {
@@ -434,6 +443,40 @@
   animation: fade-in 0.25s ease both;
 }
 
+/* Aviso de la primera visita: late para que se vea que el robot se puede pulsar */
+.robot-hint {
+  position: relative;
+  animation:
+    fade-in 0.25s ease both,
+    hint-pulse 1.4s ease-in-out 0.25s infinite;
+}
+.robot-hint::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: #ffd86b;
+  transform: translateX(-50%);
+}
+@keyframes hint-pulse {
+  50% {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow:
+      0 6px 16px -6px rgb(0 0 0 / 0.5),
+      0 0 0 6px rgb(255 216 107 / 0.25);
+  }
+}
+
+.lang-btn {
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink);
+  font: 700 0.78rem var(--font-display);
+  text-decoration: none;
+}
+
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -473,6 +516,9 @@
   }
   .chip {
     padding: 0.45em 0.7em;
+  }
+  .topbar-actions {
+    gap: 0.35rem;
   }
 }
 

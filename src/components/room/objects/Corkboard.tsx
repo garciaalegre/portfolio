@@ -1,6 +1,7 @@
 import type { Experience } from '@/data/types';
 import { Ball, Box, RBox, Toon } from '../materials';
 import { noteTexture } from '../textures';
+import { useT } from '../ui/useT';
 
 const NOTE_COLORS = ['#ffe58a', '#a8e6cf', '#ffb3c1', '#b5d8ff'];
 const SLOTS: [number, number, number][] = [
@@ -12,9 +13,10 @@ const SLOTS: [number, number, number][] = [
 ];
 
 export function Corkboard({ experience }: { experience: Experience[] }) {
+  const t = useT();
   const notes = experience.slice(0, SLOTS.length - 1).map((e) => ({ heading: e.company, body: e.role }));
   // Siempre queda una nota libre: una invitación a la empresa que está mirando
-  notes.push({ heading: '¿Tu empresa?', body: 'Este hueco te espera' });
+  notes.push({ heading: t.inviteHeading, body: t.inviteBody });
 
   return (
     <group>

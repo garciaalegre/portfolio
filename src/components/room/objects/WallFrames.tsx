@@ -1,7 +1,8 @@
-import type { Education } from '@/data/types';
+import type { Certification, Education } from '@/data/types';
 import { RBox, Toon } from '../materials';
 import { diplomaTexture, orlaTexture, posterTexture } from '../textures';
 import type { Texture } from 'three';
+import { useT } from '../ui/useT';
 
 const FRAME = '#7a4b33';
 
@@ -30,9 +31,14 @@ function Frame({
   );
 }
 
-/** Orla (primer título) + diplomas del resto de la formación, en la pared del fondo. */
-export function Diplomas({ education }: { education: Education[] }) {
+/** Orla (primer título) + diplomas del resto de la formación y certificados, en la pared del fondo. */
+export function Diplomas({ education, certifications }: { education: Education[]; certifications: Certification[] }) {
+  const t = useT();
   const [main, ...rest] = education;
+  const frames = [
+    ...rest.map((ed) => ({ title: ed.title, label: t.degreeLabel })),
+    ...certifications.map((c) => ({ title: c.name, label: t.certificateLabel })),
+  ].slice(0, 2);
   const yearFrom = main?.start.slice(0, 4) ?? '';
   const yearTo = main?.end?.slice(0, 4) ?? '…';
   return (
@@ -44,11 +50,11 @@ export function Diplomas({ education }: { education: Education[] }) {
           position={[0, 0, 0]}
         />
       )}
-      {rest.slice(0, 2).map((ed, i) => (
+      {frames.map((f, i) => (
         <Frame
-          key={ed.title}
+          key={f.title}
           size={[0.7, 0.52]}
-          texture={diplomaTexture(ed.title)}
+          texture={diplomaTexture(f.title, f.label)}
           position={[1.35, 0.32 - i * 0.72, 0]}
           color="#c9a25e"
         />

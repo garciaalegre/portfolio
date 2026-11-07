@@ -176,8 +176,8 @@ export const orlaTexture = (title: string, subtitle: string) =>
     }),
   );
 
-export const diplomaTexture = (title: string) =>
-  cached(`diploma:${title}`, () =>
+export const diplomaTexture = (title: string, label: string) =>
+  cached(`diploma:${label}:${title}`, () =>
     makeTexture(256, 192, (ctx) => {
       ctx.fillStyle = '#fffaf0';
       ctx.fillRect(0, 0, 256, 192);
@@ -187,7 +187,7 @@ export const diplomaTexture = (title: string) =>
       ctx.fillStyle = '#5a3d2b';
       ctx.textAlign = 'center';
       ctx.font = `600 18px ${DISPLAY_FONT}`;
-      ctx.fillText('TÍTULO', 128, 48);
+      ctx.fillText(label, 128, 48);
       ctx.font = `500 13px ${DISPLAY_FONT}`;
       wrap(ctx, title, 128, 78, 200, 16);
       ctx.fillStyle = '#d9534f';
@@ -213,8 +213,8 @@ export const noteTexture = (heading: string, body: string, color: string) =>
     }),
   );
 
-export const doorSignTexture = () =>
-  cached('door-sign', () =>
+export const doorSignTexture = (text: string) =>
+  cached(`door-sign:${text}`, () =>
     makeTexture(512, 160, (ctx) => {
       ctx.fillStyle = '#fff6ec';
       ctx.strokeStyle = '#2a1730';
@@ -246,8 +246,8 @@ export const doorSignTexture = () =>
       do {
         ctx.font = `700 ${size}px ${DISPLAY_FONT}`;
         size -= 2;
-      } while (ctx.measureText('CONTACTO').width > 320 && size > 20);
-      ctx.fillText('CONTACTO', 316, 84);
+      } while (ctx.measureText(text).width > 320 && size > 20);
+      ctx.fillText(text, 316, 84);
     }),
   );
 

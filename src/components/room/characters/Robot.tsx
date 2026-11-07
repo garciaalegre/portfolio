@@ -7,6 +7,7 @@ import { OVERVIEW } from '@/data/tour';
 import { Ball, Capsule, Cyl, Toon } from '../materials';
 import { invalidateShadows } from '../shadows';
 import { useRoom } from '../store';
+import { useT } from '../ui/useT';
 
 const BODY = '#fff3e6';
 const ACCENT = '#ff8a65';
@@ -30,6 +31,9 @@ export function Robot() {
   const flame = useRef<Mesh>(null);
   const nextBlink = useRef(1.5);
   const [hovered, setHovered] = useState(false);
+  const t = useT();
+  // Aviso la primera visita, hasta que se le hace clic (no durante la portada)
+  const showHint = useRoom((s) => s.robotHint && s.mode !== 'intro');
 
   const antennaMat = useMemo(() => new MeshBasicMaterial({ color: ACCENT, toneMapped: false }), []);
   const eyeMat = useMemo(() => new MeshBasicMaterial({ color: EYE, toneMapped: false }), []);
@@ -100,9 +104,9 @@ export function Robot() {
       </mesh>
 
       <group ref={root} position={OVERVIEW.robot} scale={0.85}>
-        {hovered && (
+        {(hovered || showHint) && (
           <Html position={[0, 1, 0]} center zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
-            <div className="hotspot-label">¿Te ayudo?</div>
+            <div className={hovered ? 'hotspot-label' : 'hotspot-label robot-hint'}>{hovered ? t.robotHover : t.robotHint}</div>
           </Html>
         )}
         <group ref={bob} onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>

@@ -1,6 +1,8 @@
 import type { Profile } from '@/data/types';
+import { otherLang, ROUTES } from '@/i18n';
 import { selectStation } from '../Hotspot';
 import { useRoom } from '../store';
+import { useT } from './useT';
 
 export function TopBar({ data }: { data: Profile }) {
   const mode = useRoom((s) => s.mode);
@@ -8,13 +10,15 @@ export function TopBar({ data }: { data: Profile }) {
   const stationId = useRoom((s) => s.stationId);
   const panel = useRoom((s) => s.panel);
   const sound = useRoom((s) => s.sound);
+  const lang = useRoom((s) => s.lang);
+  const t = useT();
   const canGoBack = stationId !== null || panel !== null || mode === 'tour';
 
   if (mode === 'intro') return null;
 
   return (
     <header className="topbar">
-      <button type="button" className="brand" onClick={() => useRoom.getState().goTo(null, 'explore')} title="Vista general">
+      <button type="button" className="brand" onClick={() => useRoom.getState().goTo(null, 'explore')} title={t.overview}>
         <strong>{data.shortName}</strong>
         <span>{data.role}</span>
       </button>
@@ -24,13 +28,13 @@ export function TopBar({ data }: { data: Profile }) {
           type="button"
           className="ui-btn ui-btn--small back-btn"
           onClick={() => useRoom.getState().back()}
-          title={panel ? 'Cerrar la ficha (Esc)' : 'Volver a la vista general (Esc)'}
+          title={panel ? t.backClosePanel : t.backOverview}
         >
-          ← Volver
+          {t.back}
         </button>
       )}
 
-      <nav className="chips" aria-label="Secciones de la habitación">
+      <nav className="chips" aria-label={t.sections}>
         {stations.map((s) => (
           <button
             key={s.id}
@@ -49,14 +53,22 @@ export function TopBar({ data }: { data: Profile }) {
           type="button"
           className="icon-btn"
           aria-pressed={sound}
-          aria-label={sound ? 'Quitar la música' : 'Poner música'}
-          title={sound ? 'Quitar la música' : 'Poner música'}
+          aria-label={sound ? t.musicOff : t.musicOn}
+          title={sound ? t.musicOff : t.musicOn}
           onClick={() => useRoom.getState().toggleSound()}
         >
           {sound ? '🔊' : '🔇'}
         </button>
-        <a className="ui-btn ui-btn--small" href="/cv">
-          Modo CV
+        <a
+          className="icon-btn lang-btn"
+          href={ROUTES.home[otherLang(lang)]}
+          hrefLang={otherLang(lang)}
+          title={t.switchLangLabel}
+        >
+          {otherLang(lang).toUpperCase()}
+        </a>
+        <a className="ui-btn ui-btn--small" href={ROUTES.cv[lang]}>
+          {t.cvMode}
         </a>
       </div>
     </header>

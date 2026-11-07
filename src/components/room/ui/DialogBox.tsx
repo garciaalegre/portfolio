@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ROBOT_NAME } from '@/data/tour';
+import { ROUTES } from '@/i18n';
 import { roomAudio } from '../audio';
-import { CONTROLS_LINES, useRoom } from '../store';
+import { useRoom } from '../store';
 import { useTypewriter } from './hooks';
+import { useT } from './useT';
 
 function RobotFace() {
   return (
@@ -34,6 +36,8 @@ export function DialogBox({ reducedMotion }: { reducedMotion: boolean }) {
   const panel = useRoom((s) => s.panel);
   const menu = useRoom((s) => s.menu);
   const stations = useRoom((s) => s.stations);
+  const lang = useRoom((s) => s.lang);
+  const t = useT();
   const [hidden, setHidden] = useState(false);
 
   const text = lines[lineIndex] ?? '';
@@ -58,31 +62,31 @@ export function DialogBox({ reducedMotion }: { reducedMotion: boolean }) {
 
   const actions: Action[] = [];
   if (!done) {
-    actions.push({ label: 'Saltar ▸▸', onClick: skip });
+    actions.push({ label: t.skip, onClick: skip });
   } else if (!isLast) {
-    actions.push({ label: 'Siguiente ▸', onClick: () => store().nextLine(), primary: true });
+    actions.push({ label: t.next, onClick: () => store().nextLine(), primary: true });
   } else if (menu) {
     actions.push(
       mode === 'tour' && stationId
-        ? { label: 'Seguir el tour', onClick: () => store().goTo(stationId, 'tour'), primary: true }
-        : { label: 'Hacer el tour', onClick: () => store().goTo(firstStation, 'tour'), primary: true },
-      { label: 'Explorar por mi cuenta', onClick: () => store().goTo(null, 'explore') },
-      { label: '¿Cómo me muevo?', onClick: () => store().say(CONTROLS_LINES) },
-      { label: 'Ver CV en texto', href: '/cv' },
+        ? { label: t.continueTour, onClick: () => store().goTo(stationId, 'tour'), primary: true }
+        : { label: t.startTour, onClick: () => store().goTo(firstStation, 'tour'), primary: true },
+      { label: t.exploreAlone, onClick: () => store().goTo(null, 'explore') },
+      { label: t.howToMove, onClick: () => store().say(t.controls) },
+      { label: t.textCv, href: ROUTES.cv[lang] },
     );
   } else if (mode === 'greeting') {
     actions.push(
-      { label: '¡Sí, enséñamela!', onClick: () => store().goTo(firstStation, 'tour'), primary: true },
-      { label: 'Prefiero explorar solo', onClick: () => store().goTo(null, 'explore') },
+      { label: t.greetingYes, onClick: () => store().goTo(firstStation, 'tour'), primary: true },
+      { label: t.greetingNo, onClick: () => store().goTo(null, 'explore') },
     );
   } else if (mode === 'tour') {
-    actions.push({ label: 'Siguiente parada ▸', onClick: () => store().nextStation(), primary: true });
-    if (stationIndex > 0) actions.push({ label: '◂ Anterior', onClick: () => store().prevStation() });
-    actions.push({ label: 'Ver ficha', onClick: () => store().openPanel(stationId) });
+    actions.push({ label: t.nextStop, onClick: () => store().nextStation(), primary: true });
+    if (stationIndex > 0) actions.push({ label: t.prevStop, onClick: () => store().prevStation() });
+    actions.push({ label: t.openPanel, onClick: () => store().openPanel(stationId) });
   } else if (mode === 'explore' && stationId && panel !== stationId) {
-    actions.push({ label: 'Ver ficha', onClick: () => store().openPanel(stationId), primary: true });
+    actions.push({ label: t.openPanel, onClick: () => store().openPanel(stationId), primary: true });
   } else if (mode === 'explore' && !stationId) {
-    actions.push({ label: 'Hacer el tour', onClick: () => store().goTo(firstStation, 'tour') });
+    actions.push({ label: t.startTour, onClick: () => store().goTo(firstStation, 'tour') });
   }
 
   // Teclado: Enter / → para avanzar (salvo cuando el foco está en un botón)
@@ -100,7 +104,7 @@ export function DialogBox({ reducedMotion }: { reducedMotion: boolean }) {
   if (mode === 'intro' || !text || hidden) return null;
 
   return (
-    <section className={`dialog ${panel ? 'dialog--with-panel' : ''}`} aria-label={`${ROBOT_NAME} dice`}>
+    <section className={`dialog ${panel ? 'dialog--with-panel' : ''}`} aria-label={t.robotSays(ROBOT_NAME)}>
       <div className="dialog-name">
         <RobotFace />
         <span>{ROBOT_NAME}</span>
@@ -127,12 +131,12 @@ export function DialogBox({ reducedMotion }: { reducedMotion: boolean }) {
         )}
         {mode === 'tour' && !menu && (
           <button type="button" className="ui-link" onClick={() => store().goTo(null, 'explore')}>
-            Salir del tour
+            {t.exitTour}
           </button>
         )}
         {mode === 'explore' && done && (
           <button type="button" className="ui-link" onClick={() => setHidden(true)}>
-            Ocultar
+            {t.hide}
           </button>
         )}
       </div>

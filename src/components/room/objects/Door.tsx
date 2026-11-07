@@ -1,6 +1,7 @@
 import { Ball, Box, RBox, Toon } from '../materials';
 import { ROOM } from '../layout';
 import { doorSignTexture } from '../textures';
+import { useT } from '../ui/useT';
 
 const TRIM = '#fff1e2';
 
@@ -8,6 +9,7 @@ const TRIM = '#fff1e2';
 export function Door() {
   const { z0, z1, height } = ROOM.door;
   const w = z1 - z0;
+  const t = useT();
 
   return (
     <group>
@@ -33,7 +35,7 @@ export function Door() {
       {/* Cartel sobre la puerta, de frente a la habitación */}
       <mesh position={[0.28, height + 0.62, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[1.6, 0.5]} />
-        <Toon map={doorSignTexture()} transparent />
+        <Toon map={doorSignTexture(t.doorSign)} transparent />
       </mesh>
 
       {/* Felpudo */}

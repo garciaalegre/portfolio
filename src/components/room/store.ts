@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import type { Station, StationId } from '@/data/tour';
+import { DEFAULT_LANG, type Lang } from '@/i18n';
+import { UI_TEXT } from '@/i18n/ui';
 
 /**
  * intro    → portada HTML encima, cámara general
@@ -9,26 +11,27 @@ import type { Station, StationId } from '@/data/tour';
  */
 export type Mode = 'intro' | 'greeting' | 'tour' | 'explore';
 
-const EXPLORE_HINT = 'Explora libremente: haz clic en cualquier objeto marcado con un rombo amarillo.';
-const HELP_QUESTION = '¿En qué te ayudo?';
-
-export const CONTROLS_LINES = [
-  'Arrastra para girar la habitación y usa la rueda del ratón (o pellizca) para acercarte.',
-  'Haz clic en cualquier objeto y te lo explico. Con «← Volver» o la tecla Esc regresas a la vista general.',
-  'Si me necesitas, haz clic sobre mí. Y si prefieres leerlo todo seguido, tienes el «Modo CV» arriba a la derecha.',
-];
-
 const SOUND_KEY = 'room:sound';
+const HINT_KEY = 'room:robot-hint';
 
-function readSoundPref() {
+function readPref(key: string) {
   try {
-    return localStorage.getItem(SOUND_KEY) === 'on';
+    return localStorage.getItem(key);
   } catch {
-    return false;
+    return null;
+  }
+}
+
+function writePref(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Sin almacenamiento: la preferencia dura lo que la visita
   }
 }
 
 interface RoomState {
+  lang: Lang;
   mode: Mode;
   stations: Station[];
   stationId: StationId | null;
@@ -42,8 +45,10 @@ interface RoomState {
   talking: boolean;
   /** Música y murmullo del robot */
   sound: boolean;
+  /** Aviso "¡Haz clic en mí!" sobre el robot hasta la primera vez que se le pulsa */
+  robotHint: boolean;
 
-  init: (stations: Station[]) => void;
+  init: (stations: Station[], lang: Lang) => void;
   setMode: (mode: Mode) => void;
   say: (lines: string[]) => void;
   nextLine: () => boolean;
@@ -60,6 +65,7 @@ interface RoomState {
 }
 
 export const useRoom = create<RoomState>((set, get) => ({
+  lang: DEFAULT_LANG,
   mode: 'intro',
   stations: [],
   stationId: null,
@@ -69,9 +75,10 @@ export const useRoom = create<RoomState>((set, get) => ({
   panel: null,
   hovered: null,
   talking: false,
-  sound: readSoundPref(),
+  sound: readPref(SOUND_KEY) === 'on',
+  robotHint: readPref(HINT_KEY) !== 'seen',
 
-  init: (stations) => set({ stations }),
+  init: (stations, lang) => set({ stations, lang }),
   setMode: (mode) => set({ mode }),
   say: (lines) => set({ lines, lineIndex: 0, menu: false }),
   nextLine: () => {
@@ -87,7 +94,7 @@ export const useRoom = create<RoomState>((set, get) => ({
     set({
       stationId: id,
       mode: mode ?? get().mode,
-      lines: station ? station.lines : mode === 'explore' ? [EXPLORE_HINT] : [],
+      lines: station ? station.lines : mode === 'explore' ? [UI_TEXT[get().lang].exploreHint] : [],
       lineIndex: 0,
       menu: false,
       panel: null,
@@ -105,7 +112,7 @@ export const useRoom = create<RoomState>((set, get) => ({
         stationId: null,
         panel: null,
         menu: false,
-        lines: ['¡Fin del tour! Gracias por la visita.', EXPLORE_HINT],
+        lines: [UI_TEXT[get().lang].tourEnd, UI_TEXT[get().lang].exploreHint],
         lineIndex: 0,
       });
     }
@@ -122,18 +129,15 @@ export const useRoom = create<RoomState>((set, get) => ({
   },
   askRobot: () => {
     if (get().mode === 'intro') return;
-    set({ lines: [HELP_QUESTION], lineIndex: 0, menu: true, panel: null });
+    if (get().robotHint) writePref(HINT_KEY, 'seen');
+    set({ lines: [UI_TEXT[get().lang].helpQuestion], lineIndex: 0, menu: true, panel: null, robotHint: false });
   },
   openPanel: (panel) => set({ panel }),
   setHovered: (hovered) => set({ hovered }),
   setTalking: (talking) => set({ talking }),
   toggleSound: () => {
     const sound = !get().sound;
-    try {
-      localStorage.setItem(SOUND_KEY, sound ? 'on' : 'off');
-    } catch {
-      // Sin almacenamiento: la preferencia dura lo que la visita
-    }
+    writePref(SOUND_KEY, sound ? 'on' : 'off');
     set({ sound });
   },
 }));

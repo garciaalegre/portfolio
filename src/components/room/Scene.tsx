@@ -48,7 +48,7 @@ export function Scene({ data, reducedMotion, shadowMapSize }: Props) {
       </Hotspot>
 
       <Hotspot id="education" position={[-2.9, 3.1, -4.93]} labelAt={[0.5, 0.95, 0.1]}>
-        <Diplomas education={data.education} />
+        <Diplomas education={data.education} certifications={data.certifications} />
       </Hotspot>
 
       <Hotspot id="experience" position={[0.9, 3.0, -4.93]} labelAt={[0, 1.0, 0.1]}>
