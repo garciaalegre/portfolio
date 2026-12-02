@@ -11,7 +11,8 @@ export interface Experience {
   /** Formato YYYY-MM, o null si es el puesto actual */
   end: string | null;
   location: string;
-  summary: string;
+  /** Frase de contexto opcional (el CV real no la lleva) */
+  summary?: string;
   highlights: string[];
   tech: string[];
 }
@@ -21,6 +22,12 @@ export interface Education {
   center: string;
   start: string;
   end: string | null;
+  /** true si la fecha de fin es la prevista (se muestra «(previsto)») */
+  expected?: boolean;
+  /** Asignaturas preferidas */
+  subjects?: string[];
+  /** Trabajo de fin de grado */
+  thesis?: string;
   notes?: string;
 }
 
@@ -72,6 +79,10 @@ export interface Profile {
   githubUser: string;
   links: Link[];
   about: string[];
+  /** Qué busco (se muestra como «Objetivo») */
+  objective: string;
+  /** Puntos fuertes («Soy bueno en») */
+  strengths: string[];
   facts: { label: string; value: string }[];
   languages: { name: string; level: string }[];
   experience: Experience[];

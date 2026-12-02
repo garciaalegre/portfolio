@@ -31,6 +31,12 @@ function About({ p, t }: SectionProps) {
       {p.about.map((para) => (
         <p key={para}>{para}</p>
       ))}
+      <p>
+        <strong>{t.objective}:</strong> {p.objective}
+      </p>
+      <p>
+        <strong>{t.strengths}:</strong> {p.strengths.join(' · ')}
+      </p>
       <dl className="facts">
         {p.facts.map((f) => (
           <div key={f.label}>
@@ -120,8 +126,18 @@ function Education({ p, t, lang }: SectionProps) {
         <article className="card" key={ed.title}>
           <h3>{ed.title}</h3>
           <p className="muted">
-            {ed.center} · {formatRange(ed.start, ed.end, lang)}
+            {ed.center} · {formatRange(ed.start, ed.end, lang, ed.expected)}
           </p>
+          {ed.subjects && (
+            <p>
+              <strong>{t.subjects}:</strong> {ed.subjects.join(', ')}.
+            </p>
+          )}
+          {ed.thesis && (
+            <p>
+              <strong>{t.thesis}:</strong> {ed.thesis}
+            </p>
+          )}
           {ed.notes && <p>{ed.notes}</p>}
         </article>
       ))}
@@ -152,7 +168,7 @@ function Experience({ p, t, lang }: SectionProps) {
             <p className="muted">
               {e.company} · {e.location} · {formatRange(e.start, e.end, lang)}
             </p>
-            <p>{e.summary}</p>
+            {e.summary && <p>{e.summary}</p>}
             <ul>
               {e.highlights.map((h) => (
                 <li key={h}>{h}</li>

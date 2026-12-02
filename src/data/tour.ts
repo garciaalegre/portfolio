@@ -49,6 +49,8 @@ type Script = Record<StationId, { label: string; lines: string[] }>;
 /**
  * Guion del robot. Se genera a partir del perfil para que nunca se
  * desincronice, pero puedes reescribir cualquier frase a mano.
+ * El robot habla SIEMPRE de Alex en tercera persona: no metas aquí textos
+ * del perfil escritos en primera persona (tagline, about, summary…).
  */
 const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: Profile) => Script }> = {
   es: {
@@ -63,7 +65,11 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
       return {
         about: {
           label: 'Sobre mí',
-          lines: [`Este es ${p.shortName}. ${p.role}.`, p.tagline, 'Abre la ficha para conocerle un poco mejor.'],
+          lines: [
+            `Este es ${p.shortName}. ${p.role}.`,
+            'Lo suyo es el backend, los sistemas y las redes: desplegar servicios con Linux y Docker y entender la infraestructura por dentro.',
+            `Ahora busca ${lowerFirst(p.objective)} Abre la ficha para conocerle mejor.`,
+          ],
         },
         experience: {
           label: 'Experiencia',
@@ -80,7 +86,9 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
             mainProject
               ? `¿Ves ese rack con lucecitas? Es su ${mainProject.name.toLowerCase()}.`
               : 'Aquí está su servidor: el laboratorio donde prueba de todo.',
-            mainProject ? mainProject.summary : 'Pronto habrá proyectos publicados aquí.',
+            mainProject
+              ? `Ahí monta y prueba sus servicios: ${list(mainProject.tech.slice(0, 3), 'y')}. Y lo documenta todo.`
+              : 'Pronto habrá proyectos publicados aquí.',
             `Tiene ${p.projects.length} proyecto${p.projects.length === 1 ? '' : 's'} en la lista. Ábrelos para ver los detalles.`,
           ],
         },
@@ -88,6 +96,7 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
           label: 'Formación',
           lines: [
             degree ? `En la pared, su orla. Estudia el ${degree.title} en la ${degree.center}.` : 'En la pared, sus títulos.',
+            ...(degree?.subjects ? [`Sus asignaturas preferidas: ${list(degree.subjects, 'y')}.`] : []),
             certs
               ? `Al lado cuelga ${certs === 1 ? 'su certificado' : `sus ${certs} certificados`}. Los verás en la ficha.`
               : 'Al lado irán colgando las certificaciones que vaya sacando.',
@@ -122,7 +131,11 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
       return {
         about: {
           label: 'About me',
-          lines: [`This is ${p.shortName}. ${p.role}.`, p.tagline, 'Open the details to get to know him a little better.'],
+          lines: [
+            `This is ${p.shortName}. ${p.role}.`,
+            'His thing is backend, systems and networking: deploying services with Linux and Docker and understanding infrastructure from the inside.',
+            `He’s looking for ${lowerFirst(p.objective)} Open the details to get to know him better.`,
+          ],
         },
         experience: {
           label: 'Experience',
@@ -139,7 +152,9 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
             mainProject
               ? `See that rack with the blinking lights? That’s his ${mainProject.name.toLowerCase()}.`
               : 'Here’s his server: the lab where he tries everything out.',
-            mainProject ? mainProject.summary : 'Published projects will show up here soon.',
+            mainProject
+              ? `That’s where he builds and tests his services: ${list(mainProject.tech.slice(0, 3), 'and')}. And he documents everything.`
+              : 'Published projects will show up here soon.',
             `He has ${p.projects.length} project${p.projects.length === 1 ? '' : 's'} on the list. Open them for the details.`,
           ],
         },
@@ -147,6 +162,7 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
           label: 'Education',
           lines: [
             degree ? `On the wall, his class photo. He’s studying a ${degree.title} at the ${degree.center}.` : 'On the wall, his degrees.',
+            ...(degree?.subjects ? [`His favourite subjects: ${list(degree.subjects, 'and')}.`] : []),
             certs
               ? `Next to it hangs ${certs === 1 ? 'his certificate' : `his ${certs} certificates`}. You’ll find them in the details.`
               : 'Certifications will hang next to it as he earns them.',
@@ -183,6 +199,9 @@ function facts(p: Profile) {
     degree: p.education[0],
   };
 }
+
+/** "Prácticas en…" → "prácticas en…" (para meterlo a mitad de frase) */
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** "a, b y c" / "a, b and c" */
 function list(items: string[], and: string) {

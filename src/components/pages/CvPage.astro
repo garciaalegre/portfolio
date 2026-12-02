@@ -3,7 +3,7 @@ import Base from '@/layouts/Base.astro';
 import { type Lang, otherLang, ROUTES } from '@/i18n';
 import { UI_TEXT } from '@/i18n/ui';
 import { getPortfolioData } from '@/lib/content';
-import { formatMonth, formatRange, statusLabel } from '@/lib/format';
+import { formatRange, statusLabel } from '@/lib/format';
 
 interface Props {
   lang: Lang;
@@ -22,7 +22,7 @@ const p = await getPortfolioData(lang);
       <a class="tool" href={ROUTES.cv[other]} hreflang={other} lang={other} title={UI_TEXT[other].switchLangLabel}>
         {other.toUpperCase()}
       </a>
-      <button class="tool tool-strong" type="button" id="print">{t.cvPrint}</button>
+      <button class="tool tool-strong" type="button" id="print" title={t.cvPrintHint}>{t.cvPrint}</button>
     </span>
   </nav>
 
@@ -48,160 +48,160 @@ const p = await getPortfolioData(lang);
       </ul>
     </header>
 
-    <div class="cv-grid">
-      <div class="cv-main">
-        <section aria-labelledby="sobre-mi">
-          <h2 id="sobre-mi">{t.about}</h2>
-          {p.about.map((para) => <p>{para}</p>)}
-        </section>
+    <!-- Mismo orden que el CV en PDF -->
+    <section aria-labelledby="perfil">
+      <h2 id="perfil">{t.cvProfile}</h2>
+      {p.about.map((para) => <p>{para}</p>)}
+      <p><strong>{t.objective}:</strong> {p.objective}</p>
+      <p><strong>{t.strengths}:</strong> {p.strengths.join(' · ')}</p>
+    </section>
 
-        <section aria-labelledby="experiencia">
-          <h2 id="experiencia">{t.experience}</h2>
-          {p.experience.length === 0 && <p class="muted">{t.noExperience}</p>}
-          {
-            p.experience.map((e) => (
-              <article class="entry">
-                <div class="entry-head">
-                  <h3>
-                    {e.role} · <span class="org">{e.company}</span>
-                  </h3>
-                  <span class="date">{formatRange(e.start, e.end, lang)}</span>
-                </div>
-                <p class="muted">
-                  {e.location} — {e.summary}
-                </p>
-                <ul>
-                  {e.highlights.map((h) => (
-                    <li>{h}</li>
-                  ))}
-                </ul>
-                <ul class="tags" aria-label={t.tech}>
-                  {e.tech.map((t) => (
-                    <li>{t}</li>
-                  ))}
-                </ul>
-              </article>
-            ))
-          }
-        </section>
-
-        <section aria-labelledby="proyectos">
-          <h2 id="proyectos">{t.projects}</h2>
-          {
-            p.projects.map((pr) => (
-              <article class="entry">
-                <div class="entry-head">
-                  <h3>{pr.name}</h3>
-                  <span class={`status status-${pr.status}`}>{statusLabel(pr.status, lang)}</span>
-                </div>
-                <p>{pr.summary}</p>
-                {pr.highlights.length > 0 && (
-                  <ul>
-                    {pr.highlights.map((h) => (
-                      <li>{h}</li>
-                    ))}
-                  </ul>
-                )}
-                <ul class="tags" aria-label={t.tech}>
-                  {pr.tech.map((t) => (
-                    <li>{t}</li>
-                  ))}
-                </ul>
-                {(pr.repo || pr.demo) && (
-                  <p class="links">
-                    {pr.repo && <a href={pr.repo}>{t.code}</a>}
-                    {pr.demo && <a href={pr.demo}>{t.demo}</a>}
-                  </p>
-                )}
-              </article>
-            ))
-          }
-        </section>
-
-        <section aria-labelledby="formacion">
-          <h2 id="formacion">{t.education}</h2>
-          {
-            p.education.map((ed) => (
-              <article class="entry">
-                <div class="entry-head">
-                  <h3>
-                    {ed.title} · <span class="org">{ed.center}</span>
-                  </h3>
-                  <span class="date">{formatRange(ed.start, ed.end, lang)}</span>
-                </div>
-                {ed.notes && <p class="muted">{ed.notes}</p>}
-              </article>
-            ))
-          }
-          {
-            p.certifications.length > 0 && (
-              <>
-                <h3 class="sub">{t.certifications}</h3>
-                <ul>
-                  {p.certifications.map((c) => (
-                    <li>
-                      {c.url ? <a href={c.url}>{c.name}</a> : c.name} — {c.issuer} ({formatMonth(c.date, lang)})
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )
-          }
-        </section>
-      </div>
-
-      <aside class="cv-side">
-        <section aria-labelledby="conocimientos">
-          <h2 id="conocimientos">{t.skills}</h2>
-          {
-            p.skills.map((g) => (
-              <div class="skill-group">
-                <h3 style={`--c:${g.color}`}>{g.group}</h3>
-                <ul class="skills">
-                  {g.items.map((s) => (
-                    <li>
-                      <span>{s.name}</span>
-                      <span class="meter" role="img" aria-label={t.level(s.level)}>
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <i class={n <= s.level ? 'on' : ''} />
-                        ))}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          }
-        </section>
-
-        <section aria-labelledby="idiomas">
-          <h2 id="idiomas">{t.languages}</h2>
-          <ul class="plain">
-            {
-              p.languages.map((l) => (
+    <section aria-labelledby="formacion">
+      <h2 id="formacion">{t.cvEducation}</h2>
+      {
+        p.education.map((ed) => (
+          <article class="entry">
+            <div class="entry-head">
+              <h3>
+                {ed.title} · <span class="org">{ed.center}</span>
+              </h3>
+              <span class="date">{formatRange(ed.start, ed.end, lang, ed.expected)}</span>
+            </div>
+            <ul>
+              {ed.subjects && (
                 <li>
-                  <strong>{l.name}</strong> — {l.level}
+                  <strong>{t.subjects}:</strong> {ed.subjects.join(', ')}.
                 </li>
-              ))
-            }
-          </ul>
-        </section>
+              )}
+              {ed.thesis && (
+                <li>
+                  <strong>{t.thesis}:</strong> {ed.thesis}
+                </li>
+              )}
+            </ul>
+            {ed.notes && <p class="muted">{ed.notes}</p>}
+          </article>
+        ))
+      }
+    </section>
 
-        <section aria-labelledby="datos">
-          <h2 id="datos">{t.facts}</h2>
-          <dl class="facts">
-            {
-              p.facts.map((f) => (
-                <>
-                  <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </>
-              ))
-            }
-          </dl>
-        </section>
-      </aside>
-    </div>
+    <section aria-labelledby="experiencia">
+      <h2 id="experiencia">{t.experience}</h2>
+      {p.experience.length === 0 && <p class="muted">{t.noExperience}</p>}
+      {
+        p.experience.map((e) => (
+          <article class="entry">
+            <div class="entry-head">
+              <h3>
+                {e.role} · <span class="org">{e.company}</span>
+              </h3>
+              <span class="date">{formatRange(e.start, e.end, lang)}</span>
+            </div>
+            <p class="muted">
+              {e.location}
+              {e.summary && ` — ${e.summary}`}
+            </p>
+            <ul>
+              {e.highlights.map((h) => (
+                <li>{h}</li>
+              ))}
+            </ul>
+            {e.tech.length > 0 && (
+              <ul class="tags" aria-label={t.tech}>
+                {e.tech.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="proyectos">
+      <h2 id="proyectos">{t.projects}</h2>
+      {
+        p.projects.map((pr) => (
+          <article class="entry">
+            <div class="entry-head">
+              <h3>{pr.name}</h3>
+              <span class={`status status-${pr.status}`}>{statusLabel(pr.status, lang)}</span>
+            </div>
+            <p>{pr.summary}</p>
+            {pr.highlights.length > 0 && (
+              <ul>
+                {pr.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            )}
+            <ul class="tags" aria-label={t.tech}>
+              {pr.tech.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+            {(pr.repo || pr.demo) && (
+              <p class="links">
+                {pr.repo && <a href={pr.repo}>{t.code}</a>}
+                {pr.demo && <a href={pr.demo}>{t.demo}</a>}
+              </p>
+            )}
+          </article>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="idiomas">
+      <h2 id="idiomas">{t.languages}</h2>
+      <ul class="plain">
+        {
+          p.languages.map((l) => (
+            <li>
+              <strong>{l.name}</strong> — {l.level}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="conocimientos">
+      <h2 id="conocimientos">{t.cvSkills}</h2>
+      <div class="skill-grid">
+        {
+          p.skills.map((g) => (
+            <div class="skill-group">
+              <h3 style={`--c:${g.color}`}>{g.group}</h3>
+              <ul class="skills">
+                {g.items.map((s) => (
+                  <li>
+                    <span>{s.name}</span>
+                    <span class="meter" role="img" aria-label={t.level(s.level)}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <i class={n <= s.level ? 'on' : ''} />
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="datos">
+      <h2 id="datos">{t.cvFacts}</h2>
+      <dl class="facts">
+        {
+          p.facts.map((f) => (
+            <>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </section>
   </main>
 
   <script>
@@ -277,14 +277,19 @@ const p = await getPortfolioData(lang);
     font-size: 0.95rem;
   }
 
-  .cv-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
-    gap: 2.5rem;
+  .cv-header + section {
     margin-top: 2rem;
   }
   section {
     margin-bottom: 2rem;
+  }
+  section > p {
+    margin: 0.4rem 0;
+  }
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.5rem 2rem;
   }
   h2 {
     font-size: 1.25rem;
@@ -315,9 +320,6 @@ const p = await getPortfolioData(lang);
   }
   h3 {
     font-size: 1.05rem;
-  }
-  h3.sub {
-    margin-top: 1rem;
   }
   .org {
     color: var(--muted);
@@ -436,10 +438,6 @@ const p = await getPortfolioData(lang);
   }
 
   @media (max-width: 760px) {
-    .cv-grid {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
     .contact {
       text-align: left;
     }
@@ -466,9 +464,12 @@ const p = await getPortfolioData(lang);
       padding: 0;
       max-width: none;
     }
-    .cv-grid {
-      grid-template-columns: minmax(0, 1fr) 210px;
-      gap: 1.5rem;
+    .skill-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.25rem 1.25rem;
+    }
+    section {
+      margin-bottom: 1.2rem;
     }
     a {
       color: inherit;

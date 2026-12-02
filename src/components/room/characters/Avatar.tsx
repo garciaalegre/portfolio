@@ -1,11 +1,40 @@
-import { useFrame } from '@react-three/fiber';
+import { Outlines } from '@react-three/drei';
+import { type ThreeElements, useFrame } from '@react-three/fiber';
 import { easing } from 'maath';
-import { useMemo, useRef } from 'react';
-import { Color, type Group } from 'three';
+import { useRef } from 'react';
+import { DataTexture, type Group, NearestFilter, RedFormat } from 'three';
 import type { AvatarLook } from '@/data/types';
 import { Ball, Capsule, INK, RBox, Toon } from '../materials';
 import { invalidateShadows } from '../shadows';
 import { useRoom } from '../store';
+
+/**
+ * Rampa de solo dos tonos muy cercanos para la piel: con la de 4 tonos del resto
+ * de la escena la cara se partía en franjas de colores distintos.
+ */
+const skinRamp = (() => {
+  const tex = new DataTexture(new Uint8Array([222, 255]), 2, 1, RedFormat);
+  tex.minFilter = NearestFilter;
+  tex.magFilter = NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+})();
+
+/** Forma de la cabeza (una esfera algo achatada); el pelo usa la misma para ir pegado. */
+const HEAD_R = 0.42;
+const HEAD_SCALE: [number, number, number] = [1, 0.94, 0.95];
+
+/** Esfera de piel: mismo tono en cara, orejas y manos, y sin recibir sombras (evita franjas). */
+function Skin({ r, color, outline = 0.012, ...rest }: { r: number; color: string; outline?: number } & Omit<ThreeElements['mesh'], 'ref'>) {
+  return (
+    <mesh castShadow {...rest}>
+      <sphereGeometry args={[r, 32, 24]} />
+      <meshToonMaterial color={color} gradientMap={skinRamp} />
+      {outline > 0 && <Outlines thickness={outline} color={INK} />}
+    </mesh>
+  );
+}
 
 /**
  * Tu versión cartoon (estilo chibi: cabeza grande, cuerpo pequeño).
@@ -19,8 +48,6 @@ export function Avatar({ look }: { look: AvatarLook }) {
   const otherArm = useRef<Group>(null);
   const eyes = useRef<Group>(null);
   const nextBlink = useRef(2);
-  // Degradado de los laterales: el color del pelo mezclado con la piel
-  const fade = useMemo(() => `#${new Color(look.hair).lerp(new Color(look.skin), 0.3).getHexString()}`, [look.hair, look.skin]);
 
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime;
@@ -79,35 +106,40 @@ export function Avatar({ look }: { look: AvatarLook }) {
         {/* Brazos: pivotan en el hombro */}
         <group ref={waveArm} position={[-0.33, 0.56, 0]}>
           <Capsule r={0.085} length={0.3} position={[0, -0.22, 0]} color={look.hoodie} />
-          <Ball r={0.09} position={[0, -0.44, 0]} color={look.skin} outline={0.012} />
+          <Skin r={0.09} position={[0, -0.44, 0]} color={look.skin} />
         </group>
         <group ref={otherArm} position={[0.33, 0.56, 0]}>
           <Capsule r={0.085} length={0.3} position={[0, -0.22, 0]} color={look.hoodie} />
-          <Ball r={0.09} position={[0, -0.44, 0]} color={look.skin} outline={0.012} />
+          <Skin r={0.09} position={[0, -0.44, 0]} color={look.skin} />
         </group>
 
         {/* Cabeza */}
         <group ref={head} position={[0, 1.05, 0]}>
-          <Ball r={0.42} scale={[1, 0.94, 0.95]} color={look.skin} segments={32} />
-          <Ball r={0.08} position={[-0.41, -0.02, 0]} color={look.skin} outline={0.012} />
-          <Ball r={0.08} position={[0.41, -0.02, 0]} color={look.skin} outline={0.012} />
+          <Skin r={HEAD_R} scale={HEAD_SCALE} color={look.skin} outline={0.015} />
+          <Skin r={0.08} position={[-0.41, -0.02, 0]} color={look.skin} />
+          <Skin r={0.08} position={[0.41, -0.02, 0]} color={look.skin} />
 
-          {/* Pelo corto con degradado: laterales rapados + parte de arriba algo más larga */}
-          <mesh rotation={[-0.32, 0, 0]} scale={[1.01, 0.96, 0.97]}>
-            <sphereGeometry args={[0.43, 32, 24, 0, Math.PI * 2, 0, 1.6]} />
-            <Toon color={fade} />
-          </mesh>
-          <mesh rotation={[-0.4, 0, 0]} scale={[1.04, 1, 1.03]} castShadow>
-            <sphereGeometry args={[0.45, 32, 24, 0, Math.PI * 2, 0, 1.08]} />
+          {/*
+            Pelo corto pegado al cráneo: un casquete con la misma forma que la cabeza,
+            apenas 2-3 cm más grande, inclinado hacia atrás para que deje la frente
+            libre delante y baje hasta la nuca detrás. Encima, una capa más fina
+            inclinada hacia delante da algo de volumen al flequillo.
+          */}
+          <mesh scale={HEAD_SCALE} rotation={[-0.6, 0, 0]}>
+            <sphereGeometry args={[HEAD_R + 0.028, 40, 28, 0, Math.PI * 2, 0, 1.32]} />
             <Toon color={look.hair} />
           </mesh>
-          {/* Tupé corto hacia delante */}
-          {[-0.15, 0, 0.15].map((x) => (
-            <mesh key={x} position={[x, 0.33, 0.24]} rotation={[0.9, 0, x * 0.8]} scale={[1.25, 0.55, 0.75]}>
-              <sphereGeometry args={[0.11, 12, 10]} />
+          {/* Patillas cortas delante de las orejas */}
+          {[-1, 1].map((side) => (
+            <mesh key={side} position={[side * 0.4, 0.05, 0.1]} rotation={[0, side * 0.35, 0]} scale={[0.35, 1.2, 0.75]}>
+              <sphereGeometry args={[0.06, 12, 10]} />
               <Toon color={look.hair} />
             </mesh>
           ))}
+          <mesh scale={HEAD_SCALE} rotation={[0.32, 0, 0]}>
+            <sphereGeometry args={[HEAD_R + 0.045, 40, 20, 0, Math.PI * 2, 0, 0.78]} />
+            <Toon color={look.hair} />
+          </mesh>
 
           {/* Cejas pobladas */}
           {[-0.14, 0.14].map((x) => (

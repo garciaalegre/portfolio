@@ -9,9 +9,11 @@ export function formatMonth(value: string, lang: Lang): string {
   return `${UI_TEXT[lang].months[month - 1]} ${year}`;
 }
 
-/** Rango legible: "jun 2024 – sept 2024" o "sept 2022 – actualidad" */
-export function formatRange(start: string, end: string | null, lang: Lang): string {
-  return `${formatMonth(start, lang)} – ${end ? formatMonth(end, lang) : UI_TEXT[lang].present}`;
+/** Rango legible: "jun 2024 – sept 2024", "sept 2022 – actualidad" o "… – jul 2027 (previsto)" */
+export function formatRange(start: string, end: string | null, lang: Lang, expected = false): string {
+  const t = UI_TEXT[lang];
+  const to = end ? formatMonth(end, lang) + (expected ? ` (${t.expected})` : '') : t.present;
+  return `${formatMonth(start, lang)} – ${to}`;
 }
 
 export const statusLabel = (status: ProjectStatus, lang: Lang) => UI_TEXT[lang].status[status];
