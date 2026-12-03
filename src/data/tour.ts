@@ -67,7 +67,7 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
           label: 'Sobre mí',
           lines: [
             `Este es ${p.shortName}. ${p.role}.`,
-            'Lo suyo es el backend, los sistemas y las redes: desplegar servicios con Linux y Docker y entender la infraestructura por dentro.',
+            'Lo suyo es desarrollar software, el backend, los sistemas y las redes: crear aplicaciones, desplegarlas con Linux y Docker y entender la infraestructura por dentro.',
             `Ahora busca ${lowerFirst(p.objective)} Abre la ficha para conocerle mejor.`,
           ],
         },
@@ -133,7 +133,7 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
           label: 'About me',
           lines: [
             `This is ${p.shortName}. ${p.role}.`,
-            'His thing is backend, systems and networking: deploying services with Linux and Docker and understanding infrastructure from the inside.',
+            'His thing is software development, backend, systems and networking: building applications, deploying them with Linux and Docker and understanding infrastructure from the inside.',
             `He’s looking for ${lowerFirst(p.objective)} Open the details to get to know him better.`,
           ],
         },

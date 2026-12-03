@@ -13,8 +13,8 @@ const source: Localized<Profile> = {
   shortName: 'Alex',
   role: { es: 'Estudiante de 4º de Ingeniería Informática', en: 'Final-year Computer Engineering student' },
   tagline: {
-    es: 'Backend, sistemas y redes: me gusta desplegar servicios con Linux y Docker y entender la infraestructura por dentro.',
-    en: 'Backend, systems and networking: I enjoy deploying services with Linux and Docker and understanding infrastructure from the inside.',
+    es: 'Desarrollo de software, backend, sistemas y redes: me gusta crear aplicaciones, desplegarlas con Linux y Docker y entender la infraestructura por dentro.',
+    en: 'Software development, backend, systems and networking: I enjoy building applications, deploying them with Linux and Docker and understanding infrastructure from the inside.',
   },
   location: { es: 'Salamanca, España', en: 'Salamanca, Spain' },
   email: 'alex@garciaalegre.dev',
@@ -197,7 +197,7 @@ const source: Localized<Profile> = {
   ],
   avatar: {
     skin: '#f3cdb0',
-    hair: '#2a1c15',
+    hair: '#17161a',
     hoodie: '#2f4858',
     pants: '#33415c',
     shoes: '#f4f1de',

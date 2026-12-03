@@ -120,24 +120,13 @@ export function Avatar({ look }: { look: AvatarLook }) {
           <Skin r={0.08} position={[0.41, -0.02, 0]} color={look.skin} />
 
           {/*
-            Pelo corto pegado al cráneo: un casquete con la misma forma que la cabeza,
-            apenas 2-3 cm más grande, inclinado hacia atrás para que deje la frente
-            libre delante y baje hasta la nuca detrás. Encima, una capa más fina
-            inclinada hacia delante da algo de volumen al flequillo.
+            Pelo corto pegado al cráneo: un casquete con la misma forma que la cabeza y
+            apenas 1 cm más grande (el contorno de tinta de la cabeza asoma justo por
+            encima y le hace de borde). Va inclinado hacia atrás: deja la frente libre,
+            queda por encima de las orejas y termina en la coronilla baja, sin llegar a la nuca.
           */}
-          <mesh scale={HEAD_SCALE} rotation={[-0.6, 0, 0]}>
-            <sphereGeometry args={[HEAD_R + 0.028, 40, 28, 0, Math.PI * 2, 0, 1.32]} />
-            <Toon color={look.hair} />
-          </mesh>
-          {/* Patillas cortas delante de las orejas */}
-          {[-1, 1].map((side) => (
-            <mesh key={side} position={[side * 0.4, 0.05, 0.1]} rotation={[0, side * 0.35, 0]} scale={[0.35, 1.2, 0.75]}>
-              <sphereGeometry args={[0.06, 12, 10]} />
-              <Toon color={look.hair} />
-            </mesh>
-          ))}
-          <mesh scale={HEAD_SCALE} rotation={[0.32, 0, 0]}>
-            <sphereGeometry args={[HEAD_R + 0.045, 40, 20, 0, Math.PI * 2, 0, 0.78]} />
+          <mesh scale={HEAD_SCALE} rotation={[-0.2, 0, 0]}>
+            <sphereGeometry args={[HEAD_R + 0.01, 48, 32, 0, Math.PI * 2, 0, 1.25]} />
             <Toon color={look.hair} />
           </mesh>
 
@@ -164,12 +153,6 @@ export function Avatar({ look }: { look: AvatarLook }) {
               </group>
             ))}
           </group>
-          {[-0.25, 0.25].map((x) => (
-            <mesh key={x} position={[x, -0.11, 0.32]} rotation={[0, x * 1.6, 0]}>
-              <circleGeometry args={[0.06, 16]} />
-              <meshBasicMaterial color="#ff8fa3" transparent opacity={0.6} />
-            </mesh>
-          ))}
           <mesh position={[0, -0.13, 0.39]} rotation={[0, 0, Math.PI]}>
             <torusGeometry args={[0.055, 0.014, 8, 16, Math.PI]} />
             <meshBasicMaterial color={INK} />
