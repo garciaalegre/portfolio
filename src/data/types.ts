@@ -67,6 +67,8 @@ export interface AvatarLook {
   shoes: string;
   /** Gafas sí/no */
   glasses: boolean;
+  /** Color del gorro de lana; sin definir = sin gorro */
+  beanie?: string;
 }
 
 export interface Profile {

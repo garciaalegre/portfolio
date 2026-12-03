@@ -1,4 +1,4 @@
-import { CanvasTexture, SRGBColorSpace } from 'three';
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 
 /**
  * Todas las "imágenes" de la escena se dibujan con Canvas 2D en tiempo de
@@ -286,3 +286,36 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   }
   ctx.fillText(line, x, y + row * lineHeight);
 }
+
+/** Parche redondo del gorro del avatar: el mismo "</>" del póster. */
+export const beanieLogoTexture = () =>
+  cached('beanie-logo', () =>
+    makeTexture(128, 128, (ctx) => {
+      ctx.fillStyle = '#e2725b';
+      ctx.strokeStyle = '#fff6ec';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(64, 64, 58, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff6ec';
+      ctx.font = `700 52px ${DISPLAY_FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('</>', 64, 68);
+    }),
+  );
+
+/** Canalé del dobladillo del gorro: rayas verticales un poco más claras que el color base. */
+export const beanieRibTexture = (color: string) =>
+  cached(`beanie-rib:${color}`, () => {
+    const tex = makeTexture(64, 8, (ctx) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 64, 8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      for (let x = 0; x < 64; x += 16) ctx.fillRect(x, 0, 6, 8);
+    });
+    tex.wrapS = RepeatWrapping;
+    tex.repeat.set(10, 1);
+    return tex;
+  });

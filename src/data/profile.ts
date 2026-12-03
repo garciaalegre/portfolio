@@ -202,6 +202,7 @@ const source: Localized<Profile> = {
     pants: '#33415c',
     shoes: '#f4f1de',
     glasses: true,
+    beanie: '#1d1c21',
   },
 };
 

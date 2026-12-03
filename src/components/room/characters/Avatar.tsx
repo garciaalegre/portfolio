@@ -6,6 +6,7 @@ import { DataTexture, type Group, NearestFilter, Quaternion, RedFormat, Vector3 
 import type { AvatarLook } from '@/data/types';
 import { Ball, Capsule, INK, RBox } from '../materials';
 import { invalidateShadows } from '../shadows';
+import { Beanie } from './Beanie';
 import { Hair } from './Hair';
 import { useRoom } from '../store';
 
@@ -121,6 +122,7 @@ export function Avatar({ look }: { look: AvatarLook }) {
           <Skin r={0.08} position={[0.41, -0.02, 0]} color={look.skin} />
 
           <Hair color={look.hair} headR={HEAD_R} headScale={HEAD_SCALE} />
+          {look.beanie && <Beanie color={look.beanie} headR={HEAD_R} headScale={HEAD_SCALE} />}
 
           {/* Cejas pobladas */}
           {[-0.14, 0.14].map((x) => (
