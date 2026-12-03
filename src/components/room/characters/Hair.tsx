@@ -5,32 +5,37 @@ import { Toon } from '../materials';
 /**
  * Pelo sencillo tipo "casco" con flequillo ondulado: un casquete pegado a la
  * cabeza (radio `headR`, escala `headScale`) cuyo borde delantero forma ondas
- * redondeadas, como en un icono cartoon. Por los lados deja las orejas libres
+ * redondeadas (tres), como en un icono cartoon. Por los lados deja las orejas libres
  * y por detrás baja hasta la nuca.
  */
 
 /** Dirección en la esfera: `a` = acimut (0 = de frente), `t` = ángulo desde arriba. */
 const dir = (a: number, t: number) => new Vector3(Math.sin(a) * Math.sin(t), Math.cos(t), Math.cos(a) * Math.sin(t));
 
-/** Flequillo: altura base, profundidad de las ondas y cuántas caben. */
-const FRINGE_TOP = 0.86;
-const FRINGE_WAVE = 0.24;
-const FRINGE_FREQ = 2.6;
-/** Hasta dónde llega el flequillo (acimut): termina en un pico para enlazar sin saltos con los lados. */
-const FRINGE_END = Math.PI / FRINGE_FREQ;
-const SIDE = 1.35; // por encima de las orejas
+/**
+ * Flequillo de tres ondas: lóbulos redondeados en el centro y en ±FRINGE_LOBE,
+ * con picos hacia arriba entre ellos. Los lóbulos de los extremos no suben
+ * otra vez: se funden con las sienes para que el lateral quede relleno.
+ */
+const FRINGE_TOP = 0.8; // altura de los picos
+const FRINGE_WAVE = 0.28; // cuánto bajan los lóbulos
+const FRINGE_LOBE = 0.72; // acimut del lóbulo lateral (el central está en 0)
+const TEMPLE = 1.42; // sienes, delante de las orejas
+const TEMPLE_AT = 1.4;
+const SIDE = 1.3; // sobre las orejas (quedan libres)
+const SIDE_AT = 1.8;
 const BACK = 1.62; // nuca
 
 const smooth = (k: number) => (1 - Math.cos(Math.min(Math.max(k, 0), 1) * Math.PI)) / 2;
+const blend = (x: number, x0: number, x1: number, t0: number, t1: number) => t0 + (t1 - t0) * smooth((x - x0) / (x1 - x0));
 
 /** Ángulo (desde arriba) hasta el que baja el pelo según el acimut. */
 function hairline(a: number) {
   const x = Math.abs(a);
-  // Ondas: |sin| deja dos lóbulos redondeados hacia abajo y un pico hacia arriba en el centro
-  if (x <= FRINGE_END) return FRINGE_TOP + FRINGE_WAVE * Math.abs(Math.sin(FRINGE_FREQ * x));
-  const side = 1.6;
-  if (x <= side) return FRINGE_TOP + (SIDE - FRINGE_TOP) * smooth((x - FRINGE_END) / (side - FRINGE_END));
-  return SIDE + (BACK - SIDE) * smooth((x - side) / (Math.PI - side));
+  if (x <= FRINGE_LOBE) return FRINGE_TOP + FRINGE_WAVE * Math.abs(Math.cos((Math.PI * x) / FRINGE_LOBE));
+  if (x <= TEMPLE_AT) return blend(x, FRINGE_LOBE, TEMPLE_AT, FRINGE_TOP + FRINGE_WAVE, TEMPLE);
+  if (x <= SIDE_AT) return blend(x, TEMPLE_AT, SIDE_AT, TEMPLE, SIDE);
+  return blend(x, SIDE_AT, Math.PI, SIDE, BACK);
 }
 
 function capGeometry(radius: number) {
