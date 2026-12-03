@@ -4,7 +4,7 @@ import { easing } from 'maath';
 import { useRef } from 'react';
 import { DataTexture, type Group, NearestFilter, Quaternion, RedFormat, Vector3 } from 'three';
 import type { AvatarLook } from '@/data/types';
-import { Ball, Capsule, INK, RBox, Toon } from '../materials';
+import { Ball, Capsule, INK, RBox } from '../materials';
 import { invalidateShadows } from '../shadows';
 import { Hair } from './Hair';
 import { useRoom } from '../store';
