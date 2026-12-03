@@ -1,0 +1,12 @@
+// Configuración de Cloudflare Workers (sitio estático, sin código de servidor).
+// El nombre debe coincidir con el del Worker en el panel de Cloudflare.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./dist",
+    // Rutas que no existen → dist/404.html con estado 404
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,4 +1,4 @@
-# Cabeceras para Cloudflare Pages / Netlify
+# Cabeceras para Cloudflare (Workers static assets o Pages) / Netlify
 
 /*
   X-Content-Type-Options: nosniff

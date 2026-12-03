@@ -80,22 +80,33 @@ src/
 
 Los `.dev` obligan a usar HTTPS (HSTS preload). Cualquiera de estas opciones lo da gratis.
 
-### Opción recomendada: Cloudflare Pages
+### Opción recomendada: Cloudflare Workers (gratis)
 
-1. Sube el proyecto a un repositorio de GitHub.
-2. Cloudflare → *Workers & Pages* → *Create* → *Pages* → *Connect to Git* → elige el repo.
-3. Configuración de build:
-   - Framework preset: **Astro**
+Cloudflare recomienda ahora **Workers con static assets** para proyectos nuevos (Pages sigue
+funcionando, pero las novedades van a Workers). Para una web estática como esta es gratis:
+las peticiones a ficheros estáticos no cuentan para ningún límite.
+
+El repo ya trae [wrangler.jsonc](wrangler.jsonc) (sirve `dist/`, usa `404.html` para rutas
+que no existen) y [public/_headers](public/_headers) con cabeceras de seguridad y caché.
+
+1. Cloudflare → *Compute* → *Workers & Pages* → *Create application* → *Import a repository*
+   → conecta GitHub y elige `garciaalegre/portfolio`.
+2. Configuración:
+   - Nombre del proyecto: **`portfolio`** (tiene que coincidir con `name` de `wrangler.jsonc`)
    - Build command: `npm run build`
-   - Output directory: `dist`
-   - Variable de entorno (opcional): `GITHUB_TOKEN` (token sin permisos, solo evita el límite de la API)
-4. *Custom domains* → añade `tunombre.dev` y `www.tunombre.dev`.
-   - Lo más cómodo es **pasar el DNS del dominio a Cloudflare** (cambia los *nameservers* en tu
-     registrador). Si no, crea un `CNAME` hacia `tu-proyecto.pages.dev`.
-5. Activa *Web Analytics* (gratis, sin cookies → no necesitas banner de cookies).
+   - Deploy command: `npx wrangler deploy`
+   - Variable de build (opcional): `GITHUB_TOKEN`, un token sin permisos; solo evita el límite de
+     la API de GitHub al leer tus repos con el topic `portfolio`.
+3. *Save and Deploy*. En un par de minutos tendrás la web en `portfolio.<tu-subdominio>.workers.dev`.
+4. Dominio: el `.dev` tiene que estar **en Cloudflare como zona activa** (si lo compraste en
+   Cloudflare ya lo está; si no, añádelo con *Add a domain* y cambia los *nameservers* en tu
+   registrador). Luego, en el Worker → *Settings* → *Domains & Routes* → *Add* → *Custom Domain*
+   → `garciaalegre.dev` (y repite con `www.garciaalegre.dev`). Cloudflare crea el DNS y el
+   certificado solo. Si ya había un `CNAME` en ese nombre, bórralo antes.
+5. Opcional: *Web Analytics* (gratis y sin cookies, así que no necesitas banner).
 
-Cada `git push` a `main` despliega solo; cada rama/PR tiene su URL de previsualización.
-El fichero [public/_headers](public/_headers) añade cabeceras de seguridad y caché.
+Cada `git push` a `main` vuelve a desplegar. Desde tu ordenador también puedes hacer
+`npx wrangler login` y `npm run deploy`.
 
 ### Alternativa: Vercel
 
