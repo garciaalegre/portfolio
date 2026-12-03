@@ -50,7 +50,10 @@ const source: Localized<Profile> = {
   ],
   languages: [
     { name: { es: 'Español', en: 'Spanish' }, level: { es: 'Nativo', en: 'Native' } },
-    { name: { es: 'Inglés', en: 'English' }, level: { es: 'B2 (MCER) · Cambridge English, 2023', en: 'B2 (CEFR) · Cambridge English, 2023' } },
+    {
+      name: { es: 'Inglés', en: 'English' },
+      level: { es: 'B2 (MCER) · Cambridge English, 2023', en: 'B2 (CEFR) · Cambridge English, 2023' },
+    },
   ],
   experience: [
     {
@@ -184,7 +187,10 @@ const source: Localized<Profile> = {
         en: 'Interactive 3D portfolio with a robot guide, an accessible CV mode and a Spanish/English version.',
       },
       highlights: [
-        { es: 'Astro con islas: el modo CV no carga nada de 3D.', en: 'Astro islands: the CV mode loads no 3D at all.' },
+        {
+          es: 'Astro con islas: el modo CV no carga nada de 3D.',
+          en: 'Astro islands: the CV mode loads no 3D at all.',
+        },
         {
           es: 'Escena procedural con React Three Fiber, sombreado cartoon y música generada con Web Audio.',
           en: 'Procedural scene with React Three Fiber, toon shading and music generated with Web Audio.',

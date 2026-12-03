@@ -48,7 +48,12 @@ export function Window() {
       <Box args={[0.08, 0.06, w]} position={[x - 0.05, yc + 0.2, zc]} color={FRAME} outline={0.012} />
 
       {/* Barra y cortinas recogidas a los lados */}
-      <Cyl args={[0.04, 0.04, w + 1.6]} position={[x + 0.25, y1 + 0.3, zc]} rotation={[Math.PI / 2, 0, 0]} color="#8b5a3c" />
+      <Cyl
+        args={[0.04, 0.04, w + 1.6]}
+        position={[x + 0.25, y1 + 0.3, zc]}
+        rotation={[Math.PI / 2, 0, 0]}
+        color="#8b5a3c"
+      />
       <Curtain z={z0 - 0.35} />
       <Curtain z={z1 + 0.35} />
 

@@ -38,13 +38,32 @@ const data = await getPortfolioData(lang);
       <p class="hero-tagline">{data.tagline}</p>
 
       <div class="hero-actions">
-        <button class="btn btn-primary" id="enter" type="button" disabled data-ready={t.heroEnter}>
-          <span data-label>{t.heroLoading}</span>
-          <span class="hero-progress" id="progress" aria-hidden="true"><span></span></span>
+        <button
+          class="btn btn-primary"
+          id="enter"
+          type="button"
+          disabled
+          data-ready={t.heroEnter}
+          data-load={t.heroLoad}
+          data-loading={t.heroLoading}
+        >
+          {/* Todos los textos ocupan la misma celda: el botón mide siempre lo del más
+               largo y no cambia de ancho (ni recoloca la portada) al cambiar de texto */}
+          <span class="btn-labels">
+            <span data-label>{t.heroLoading}</span>
+            <span aria-hidden="true">{t.heroLoading}</span>
+            <span aria-hidden="true">{t.heroEnter}</span>
+            <span aria-hidden="true">{t.heroLoad}</span>
+          </span>
+          <span class="hero-progress" id="progress" aria-hidden="true">
+            <span></span>
+          </span>
         </button>
-        <a class="btn btn-ghost" href={ROUTES.cv[lang]}>{t.heroCv}</a>
+        <a class="btn btn-ghost" href={ROUTES.cv[lang]}>
+          {t.heroCv}
+        </a>
       </div>
-      <p class="hero-note" id="hero-note" data-unsupported={t.heroUnsupported}>
+      <p class="hero-note" id="hero-note" data-unsupported={t.heroUnsupported} data-save-data={t.heroSaveData}>
         {t.heroNote}
       </p>
     </div>
@@ -74,18 +93,42 @@ const data = await getPortfolioData(lang);
     };
     target = Math.max(target, window.__roomProgress ?? 0);
     window.addEventListener('room:progress', onProgress);
-    const timer = window.setInterval(() => {
+    const tick = () => {
       const ceiling = target >= 1 ? 1 : Math.min(target + 0.18, 0.96);
       shown += (ceiling - shown) * (target >= 1 ? 0.5 : 0.06);
       bar.style.setProperty('--p', shown.toFixed(3));
       if (target >= 1 && shown > 0.995) window.clearInterval(timer);
-    }, 80);
+    };
+    let timer = window.setInterval(tick, 80);
+
+    const enter = () => {
+      window.__roomEnter = true;
+      window.dispatchEvent(new Event('room:enter'));
+      hero.classList.add('hero--leaving');
+      hero.addEventListener('transitionend', () => hero.remove(), { once: true });
+    };
+
+    // Con el ahorro de datos la habitación no se descarga sola: el primer clic
+    // la pide y, cuando está lista, se entra directamente.
+    let deferred = false;
+    let enterWhenReady = false;
+    const onDeferred = () => {
+      deferred = true;
+      window.clearInterval(timer);
+      bar.style.setProperty('--p', '0');
+      button.disabled = false;
+      label.textContent = button.dataset.load!;
+      note.textContent = note.dataset.saveData!;
+    };
+    if (window.__roomDeferred) onDeferred();
+    window.addEventListener('room:deferred', onDeferred, { once: true });
 
     const ready = () => {
       target = 1;
       button.disabled = false;
       button.classList.add('btn--ready');
       label.textContent = button.dataset.ready!;
+      if (enterWhenReady) enter();
     };
     if (window.__roomReady) ready();
     window.addEventListener('room:ready', ready, { once: true });
@@ -101,10 +144,16 @@ const data = await getPortfolioData(lang);
     );
 
     button.addEventListener('click', () => {
-      window.__roomEnter = true;
-      window.dispatchEvent(new Event('room:enter'));
-      hero.classList.add('hero--leaving');
-      hero.addEventListener('transitionend', () => hero.remove(), { once: true });
+      if (deferred) {
+        deferred = false;
+        enterWhenReady = true;
+        button.disabled = true;
+        label.textContent = button.dataset.loading!;
+        timer = window.setInterval(tick, 80);
+        window.dispatchEvent(new Event('room:load'));
+        return;
+      }
+      enter();
     });
   </script>
 </Base>
@@ -155,6 +204,15 @@ const data = await getPortfolioData(lang);
   #enter {
     position: relative;
     overflow: hidden;
+  }
+  .btn-labels {
+    display: grid;
+  }
+  .btn-labels > * {
+    grid-area: 1 / 1;
+  }
+  .btn-labels > [aria-hidden] {
+    visibility: hidden;
   }
   .hero-progress {
     position: absolute;

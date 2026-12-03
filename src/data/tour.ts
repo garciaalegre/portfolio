@@ -95,7 +95,9 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
         education: {
           label: 'Formación',
           lines: [
-            degree ? `En la pared, su orla. Estudia el ${degree.title} en la ${degree.center}.` : 'En la pared, sus títulos.',
+            degree
+              ? `En la pared, su orla. Estudia el ${degree.title} en la ${degree.center}.`
+              : 'En la pared, sus títulos.',
             ...(degree?.subjects ? [`Sus asignaturas preferidas: ${list(degree.subjects, 'y')}.`] : []),
             certs
               ? `Al lado cuelga ${certs === 1 ? 'su certificado' : `sus ${certs} certificados`}. Los verás en la ficha.`
@@ -161,7 +163,9 @@ const SCRIPTS: Record<Lang, { greeting: (p: Profile) => string[]; stations: (p: 
         education: {
           label: 'Education',
           lines: [
-            degree ? `On the wall, his class photo. He’s studying a ${degree.title} at the ${degree.center}.` : 'On the wall, his degrees.',
+            degree
+              ? `On the wall, his class photo. He’s studying a ${degree.title} at the ${degree.center}.`
+              : 'On the wall, his degrees.',
             ...(degree?.subjects ? [`His favourite subjects: ${list(degree.subjects, 'and')}.`] : []),
             certs
               ? `Next to it hangs ${certs === 1 ? 'his certificate' : `his ${certs} certificates`}. You’ll find them in the details.`

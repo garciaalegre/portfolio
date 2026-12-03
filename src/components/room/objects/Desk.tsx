@@ -31,8 +31,20 @@ function Lamp() {
   return (
     <group position={[-2.6, 1.05, -4.5]}>
       <Cyl args={[0.16, 0.18, 0.05]} position={[0, 0.03, 0]} color="#2f4858" />
-      <Box args={[0.04, 0.6, 0.04]} position={[0.07, 0.3, 0.05]} rotation={[0.2, 0, -0.25]} color="#2f4858" outline={0.01} />
-      <Box args={[0.04, 0.45, 0.04]} position={[0.22, 0.65, 0.2]} rotation={[1.1, 0, -0.2]} color="#2f4858" outline={0.01} />
+      <Box
+        args={[0.04, 0.6, 0.04]}
+        position={[0.07, 0.3, 0.05]}
+        rotation={[0.2, 0, -0.25]}
+        color="#2f4858"
+        outline={0.01}
+      />
+      <Box
+        args={[0.04, 0.45, 0.04]}
+        position={[0.22, 0.65, 0.2]}
+        rotation={[1.1, 0, -0.2]}
+        color="#2f4858"
+        outline={0.01}
+      />
       <group position={[0.28, 0.72, 0.42]} rotation={[0.9, 0, 0]}>
         <Cyl args={[0.06, 0.2, 0.22]} color="#ffd86b" />
         <mesh position={[0, -0.1, 0]}>

@@ -96,7 +96,15 @@ export function Lighting({ shadowMapSize = 2048 }: { shadowMapSize?: number }) {
       <directionalLight position={[10, 7, 12]} color="#c7b0ff" intensity={0.7} />
 
       <SunBeam />
-      <Sparkles count={45} scale={[4, 2.2, 2.6]} position={[-2.6, 2.1, -0.7]} size={2.2} speed={0.25} color="#ffd2a0" opacity={0.7} />
+      <Sparkles
+        count={45}
+        scale={[4, 2.2, 2.6]}
+        position={[-2.6, 2.1, -0.7]}
+        size={2.2}
+        speed={0.25}
+        color="#ffd2a0"
+        opacity={0.7}
+      />
     </>
   );
 }

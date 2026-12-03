@@ -107,7 +107,11 @@ function Skills({ p, t }: SectionProps) {
                 <span>{s.name}</span>
                 <span className="meter" role="img" aria-label={t.level(s.level)}>
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <i key={n} className={n <= s.level ? 'on' : ''} style={n <= s.level ? { background: g.color } : undefined} />
+                    <i
+                      key={n}
+                      className={n <= s.level ? 'on' : ''}
+                      style={n <= s.level ? { background: g.color } : undefined}
+                    />
                   ))}
                 </span>
               </li>

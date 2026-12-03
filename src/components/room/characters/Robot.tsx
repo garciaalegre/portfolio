@@ -106,7 +106,9 @@ export function Robot() {
       <group ref={root} position={OVERVIEW.robot} scale={0.85}>
         {(hovered || showHint) && (
           <Html position={[0, 1, 0]} center zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
-            <div className={hovered ? 'hotspot-label' : 'hotspot-label robot-hint'}>{hovered ? t.robotHover : t.robotHint}</div>
+            <div className={hovered ? 'hotspot-label' : 'hotspot-label robot-hint'}>
+              {hovered ? t.robotHover : t.robotHint}
+            </div>
           </Html>
         )}
         <group ref={bob} onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
@@ -137,7 +139,13 @@ export function Robot() {
 
           {/* Orejas-altavoz */}
           {[-0.43, 0.43].map((x) => (
-            <Cyl key={x} args={[0.11, 0.11, 0.08]} position={[x, 0.05, 0]} rotation={[0, 0, Math.PI / 2]} color={ACCENT} />
+            <Cyl
+              key={x}
+              args={[0.11, 0.11, 0.08]}
+              position={[x, 0.05, 0]}
+              rotation={[0, 0, Math.PI / 2]}
+              color={ACCENT}
+            />
           ))}
 
           {/* Antena */}
@@ -148,7 +156,14 @@ export function Robot() {
 
           {/* Bracitos */}
           {[-1, 1].map((side) => (
-            <Capsule key={side} r={0.06} length={0.16} position={[side * 0.47, -0.18, 0.05]} rotation={[0.3, 0, side * 0.5]} color={BODY} />
+            <Capsule
+              key={side}
+              r={0.06}
+              length={0.16}
+              position={[side * 0.47, -0.18, 0.05]}
+              rotation={[0.3, 0, side * 0.5]}
+              color={BODY}
+            />
           ))}
 
           {/* Propulsor */}

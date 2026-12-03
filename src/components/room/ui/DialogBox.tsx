@@ -124,7 +124,12 @@ export function DialogBox({ reducedMotion }: { reducedMotion: boolean }) {
               {a.label}
             </a>
           ) : (
-            <button key={a.label} type="button" className={a.primary ? 'ui-btn ui-btn--primary' : 'ui-btn'} onClick={a.onClick}>
+            <button
+              key={a.label}
+              type="button"
+              className={a.primary ? 'ui-btn ui-btn--primary' : 'ui-btn'}
+              onClick={a.onClick}
+            >
               {a.label}
             </button>
           ),

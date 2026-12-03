@@ -7,6 +7,6 @@
   "assets": {
     "directory": "./dist",
     // Rutas que no existen → dist/404.html con estado 404
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+  },
 }

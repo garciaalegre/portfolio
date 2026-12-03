@@ -28,7 +28,12 @@ const HEAD_R = 0.42;
 const HEAD_SCALE: [number, number, number] = [1, 0.94, 0.95];
 
 /** Esfera de piel: mismo tono en cara, orejas y manos, y sin recibir sombras (evita franjas). */
-function Skin({ r, color, outline = 0.012, ...rest }: { r: number; color: string; outline?: number } & Omit<ThreeElements['mesh'], 'ref'>) {
+function Skin({
+  r,
+  color,
+  outline = 0.012,
+  ...rest
+}: { r: number; color: string; outline?: number } & Omit<ThreeElements['mesh'], 'ref'>) {
   return (
     <mesh castShadow {...rest}>
       <sphereGeometry args={[r, 32, 24]} />

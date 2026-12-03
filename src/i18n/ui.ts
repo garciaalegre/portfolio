@@ -12,13 +12,17 @@ const es = {
   heroCv: 'Ver CV en texto',
   heroNote: 'Un robot te enseñará mi habitación. ¿Prefieres ir al grano? El CV tiene lo mismo, sin animaciones.',
   heroUnsupported: 'Tu navegador no puede mostrar la habitación 3D, pero aquí tienes mi CV completo.',
-  homeDescription: (name: string, role: string) => `${name}, ${role.toLowerCase()}. Visita mi habitación interactiva o consulta mi CV.`,
+  heroLoad: 'Cargar la habitación',
+  heroSaveData: 'Tienes activado el ahorro de datos: la habitación 3D (unos 250 KB) solo se descarga si la pides.',
+  homeDescription: (name: string, role: string) =>
+    `${name}, ${role.toLowerCase()}. Visita mi habitación interactiva o consulta mi CV.`,
   switchLang: 'English',
   switchLangLabel: 'Read this page in English',
 
   // CV
   cvTitle: 'CV',
-  cvDescription: (name: string, role: string) => `${name} — ${role}. Experiencia, proyectos, formación y conocimientos.`,
+  cvDescription: (name: string, role: string) =>
+    `${name} — ${role}. Experiencia, proyectos, formación y conocimientos.`,
   cvBack: '← Habitación 3D',
   cvPrint: 'Guardar como PDF',
   cvPrintHint: 'Abre el diálogo de impresión: elige «Guardar como PDF»',
@@ -113,6 +117,8 @@ const en: UI = {
   heroCv: 'View text CV',
   heroNote: 'A robot will show you around my room. In a hurry? The CV has the same content, no animations.',
   heroUnsupported: 'Your browser can’t display the 3D room, but here is my full CV.',
+  heroLoad: 'Load the room',
+  heroSaveData: 'Data Saver is on, so the 3D room (about 250 KB) is only downloaded if you ask for it.',
   homeDescription: (name, role) => `${name}, ${role.toLowerCase()}. Visit my interactive room or read my CV.`,
   switchLang: 'Español',
   switchLangLabel: 'Ver esta página en español',

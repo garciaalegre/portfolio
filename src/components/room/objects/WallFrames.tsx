@@ -65,5 +65,13 @@ export function Diplomas({ education, certifications }: { education: Education[]
 
 /** Póster decorativo en la pared izquierda. */
 export function Poster() {
-  return <Frame size={[0.95, 1.3]} texture={posterTexture()} position={[-4.94, 2.75, -3.8]} rotation={[0, Math.PI / 2, 0]} color="#2a1730" />;
+  return (
+    <Frame
+      size={[0.95, 1.3]}
+      texture={posterTexture()}
+      position={[-4.94, 2.75, -3.8]}
+      rotation={[0, Math.PI / 2, 0]}
+      color="#2a1730"
+    />
+  );
 }

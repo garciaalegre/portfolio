@@ -107,13 +107,7 @@ export function Ball({
   );
 }
 
-export function Capsule({
-  r,
-  length,
-  color,
-  outline = 0.02,
-  ...rest
-}: ShapeProps & { r: number; length: number }) {
+export function Capsule({ r, length, color, outline = 0.02, ...rest }: ShapeProps & { r: number; length: number }) {
   return (
     <mesh castShadow receiveShadow {...rest}>
       <capsuleGeometry args={[r, length, 8, 16]} />

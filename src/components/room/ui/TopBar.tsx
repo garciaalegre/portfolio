@@ -18,7 +18,12 @@ export function TopBar({ data }: { data: Profile }) {
 
   return (
     <header className="topbar">
-      <button type="button" className="brand" onClick={() => useRoom.getState().goTo(null, 'explore')} title={t.overview}>
+      <button
+        type="button"
+        className="brand"
+        onClick={() => useRoom.getState().goTo(null, 'explore')}
+        title={t.overview}
+      >
         <strong>{data.shortName}</strong>
         <span>{data.role}</span>
       </button>

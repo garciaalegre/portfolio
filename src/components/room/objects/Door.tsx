@@ -27,8 +27,20 @@ export function Door() {
       {/* Hoja entreabierta: bisagra en el lado +z, abre hacia dentro */}
       <group position={[0.1, 0, w / 2]} rotation={[0, -0.75, 0]}>
         <RBox args={[0.1, height - 0.05, w - 0.04]} position={[0, height / 2, -w / 2]} color="#e46a7c" radius={0.03} />
-        <RBox args={[0.03, 1.0, w - 0.4]} position={[0.06, height * 0.68, -w / 2]} color="#d45a6d" radius={0.02} outline={0.01} />
-        <RBox args={[0.03, 0.8, w - 0.4]} position={[0.06, height * 0.25, -w / 2]} color="#d45a6d" radius={0.02} outline={0.01} />
+        <RBox
+          args={[0.03, 1.0, w - 0.4]}
+          position={[0.06, height * 0.68, -w / 2]}
+          color="#d45a6d"
+          radius={0.02}
+          outline={0.01}
+        />
+        <RBox
+          args={[0.03, 0.8, w - 0.4]}
+          position={[0.06, height * 0.25, -w / 2]}
+          color="#d45a6d"
+          radius={0.02}
+          outline={0.01}
+        />
         <Ball r={0.06} position={[0.1, height * 0.47, -w + 0.18]} color="#ffd86b" />
       </group>
 

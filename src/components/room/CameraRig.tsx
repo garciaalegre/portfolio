@@ -40,7 +40,10 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
     const narrow = aspect < 1;
     const fit = aspect < 1.3 ? Math.min(1.3 / aspect, stationId ? 2.2 : 2.7) : 1;
     const distance = view.distance * fit * (mode === 'intro' ? 1.1 : 1);
-    dir.set(...view.view).normalize().multiplyScalar(distance);
+    dir
+      .set(...view.view)
+      .normalize()
+      .multiplyScalar(distance);
     const [tx, ty, tz] = view.target;
 
     c.setLookAt(tx + dir.x, ty + dir.y, tz + dir.z, tx, ty, tz, !reducedMotion);

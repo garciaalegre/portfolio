@@ -18,7 +18,10 @@ const ROUTER_COLORS = ['#3dff8b', '#5bc0ff'];
 /** LEDs que parpadean de forma pseudoaleatoria, como tráfico de red. */
 function Leds({ positions, colors }: { positions: [number, number, number][]; colors: string[] }) {
   const materials = useMemo(
-    () => positions.map((_, i) => new MeshBasicMaterial({ color: colors[i % colors.length], toneMapped: false, transparent: true })),
+    () =>
+      positions.map(
+        (_, i) => new MeshBasicMaterial({ color: colors[i % colors.length], toneMapped: false, transparent: true }),
+      ),
     [positions, colors],
   );
   const seeds = useRef(positions.map(() => Math.random() * 10));
@@ -59,8 +62,7 @@ function ThinkCentre({ y }: { y: number }) {
 
 export function Homelab() {
   const switchLeds = useMemo(
-    () =>
-      Array.from({ length: 8 }, (_, i): [number, number, number] => [FRONT_X - 0.07, 1.06, -0.28 + i * 0.08]),
+    () => Array.from({ length: 8 }, (_, i): [number, number, number] => [FRONT_X - 0.07, 1.06, -0.28 + i * 0.08]),
     [],
   );
   const nodeLeds = useMemo(
@@ -87,7 +89,14 @@ export function Homelab() {
         [0.3, -0.3],
         [0.3, 0.3],
       ].map(([x, z]) => (
-        <Cyl key={`w${x}${z}`} args={[0.05, 0.05, 0.06]} position={[x, 0.04, z]} rotation={[Math.PI / 2, 0, 0]} color="#111" outline={0} />
+        <Cyl
+          key={`w${x}${z}`}
+          args={[0.05, 0.05, 0.06]}
+          position={[x, 0.04, z]}
+          rotation={[Math.PI / 2, 0, 0]}
+          color="#111"
+          outline={0}
+        />
       ))}
 
       {/* SAI */}
@@ -117,7 +126,14 @@ export function Homelab() {
       {/* Router encima con antenas */}
       <RBox args={[0.7, 0.1, 0.5]} position={[0, 1.7, 0]} color="#f4f1de" radius={0.03} />
       {[-0.18, 0.18].map((z) => (
-        <Cyl key={z} args={[0.018, 0.018, 0.42]} position={[-0.25, 1.95, z]} rotation={[z * 0.8, 0, 0]} color={RACK} outline={0.01} />
+        <Cyl
+          key={z}
+          args={[0.018, 0.018, 0.42]}
+          position={[-0.25, 1.95, z]}
+          rotation={[z * 0.8, 0, 0]}
+          color={RACK}
+          outline={0.01}
+        />
       ))}
       <Leds positions={ROUTER_LEDS} colors={ROUTER_COLORS} />
     </group>

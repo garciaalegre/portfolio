@@ -42,7 +42,12 @@ export function Room() {
         <planeGeometry args={[half * 2, half * 2]} />
         <Toon map={floorMap} />
       </mesh>
-      <Box args={[span + 0.2, 0.5, span + 0.2]} position={[-wall / 2, -0.27, -wall / 2]} color="#6e3d55" outline={0.03} />
+      <Box
+        args={[span + 0.2, 0.5, span + 0.2]}
+        position={[-wall / 2, -0.27, -wall / 2]}
+        color="#6e3d55"
+        outline={0.03}
+      />
 
       {/* Pared del fondo */}
       <Box
@@ -76,8 +81,18 @@ export function Room() {
       ))}
 
       {/* Remates superiores de las paredes */}
-      <Box args={[span, 0.12, wall + 0.06]} position={[-wall / 2, height + 0.06, -half - wall / 2]} color={TRIM} outline={0.02} />
-      <Box args={[wall + 0.06, 0.12, span]} position={[-half - wall / 2, height + 0.06, -wall / 2]} color={TRIM} outline={0.02} />
+      <Box
+        args={[span, 0.12, wall + 0.06]}
+        position={[-wall / 2, height + 0.06, -half - wall / 2]}
+        color={TRIM}
+        outline={0.02}
+      />
+      <Box
+        args={[wall + 0.06, 0.12, span]}
+        position={[-half - wall / 2, height + 0.06, -wall / 2]}
+        color={TRIM}
+        outline={0.02}
+      />
 
       {/*
         Techo invisible: no se pinta pero proyecta sombra, así la luz del

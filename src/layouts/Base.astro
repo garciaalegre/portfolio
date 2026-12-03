@@ -1,5 +1,7 @@
 ---
 import { existsSync } from 'node:fs';
+import fredokaLatin from '@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2?url';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '@/styles/global.css';
 import { getProfile } from '@/data/profile';
 import { LANGS, LOCALE, type Lang, otherLang, type Route, ROUTES } from '@/i18n';
@@ -39,11 +41,11 @@ const personSchema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {
-      route &&
-        LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(ROUTES[route][l], Astro.site)} />)
-    }
+    {route && LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(ROUTES[route][l], Astro.site)} />)}
     {route && <link rel="alternate" hreflang="x-default" href={new URL(ROUTES[route].es, Astro.site)} />}
+    <!-- Las dos fuentes se precargan para que el texto no «salte» al cambiar de fuente -->
+    <link rel="preload" href={fredokaLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#2d1b4e" />
@@ -52,7 +54,14 @@ const personSchema = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && (
+      <>
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={`${profile.name}: ${profile.role}`} />
+      </>
+    )}
     <meta property="og:locale" content={LOCALE[lang]} />
     <meta property="og:locale:alternate" content={LOCALE[otherLang(lang)]} />
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />

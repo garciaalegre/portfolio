@@ -17,12 +17,16 @@ const p = await getPortfolioData(lang);
 
 <Base title={`${p.name} · ${t.cvTitle}`} description={t.cvDescription(p.name, p.role)} lang={lang} route="cv">
   <nav class="toolbar" aria-label={t.cvActions}>
-    <a class="tool" href={ROUTES.home[lang]}>{t.cvBack}</a>
+    <a class="tool" href={ROUTES.home[lang]}>
+      {t.cvBack}
+    </a>
     <span class="toolbar-end">
       <a class="tool" href={ROUTES.cv[other]} hreflang={other} lang={other} title={UI_TEXT[other].switchLangLabel}>
         {other.toUpperCase()}
       </a>
-      <button class="tool tool-strong" type="button" id="print" title={t.cvPrintHint}>{t.cvPrint}</button>
+      <button class="tool tool-strong" type="button" id="print" title={t.cvPrintHint}>
+        {t.cvPrint}
+      </button>
     </span>
   </nav>
 
@@ -34,172 +38,166 @@ const p = await getPortfolioData(lang);
         <p class="tagline">{p.tagline}</p>
       </div>
       <ul class="contact" aria-label={t.contact}>
-        <li><a href={`mailto:${p.email}`}>{p.email}</a></li>
+        <li>
+          <a href={`mailto:${p.email}`}>{p.email}</a>
+        </li>
         <li>{p.location}</li>
-        {
-          p.links.map((l) => (
-            <li>
-              <a href={l.url} rel="me noopener" target="_blank">
-                {l.label}
-              </a>
-            </li>
-          ))
-        }
+        {p.links.map((l) => (
+          <li>
+            <a href={l.url} rel="me noopener" target="_blank">
+              {l.label}
+            </a>
+          </li>
+        ))}
       </ul>
     </header>
 
     <!-- Mismo orden que el CV en PDF -->
     <section aria-labelledby="perfil">
       <h2 id="perfil">{t.cvProfile}</h2>
-      {p.about.map((para) => <p>{para}</p>)}
-      <p><strong>{t.objective}:</strong> {p.objective}</p>
-      <p><strong>{t.strengths}:</strong> {p.strengths.join(' · ')}</p>
+      {p.about.map((para) => (
+        <p>{para}</p>
+      ))}
+      <p>
+        <strong>{t.objective}:</strong> {p.objective}
+      </p>
+      <p>
+        <strong>{t.strengths}:</strong> {p.strengths.join(' · ')}
+      </p>
     </section>
 
     <section aria-labelledby="formacion">
       <h2 id="formacion">{t.cvEducation}</h2>
-      {
-        p.education.map((ed) => (
-          <article class="entry">
-            <div class="entry-head">
-              <h3>
-                {ed.title} · <span class="org">{ed.center}</span>
-              </h3>
-              <span class="date">{formatRange(ed.start, ed.end, lang, ed.expected)}</span>
-            </div>
-            <ul>
-              {ed.subjects && (
-                <li>
-                  <strong>{t.subjects}:</strong> {ed.subjects.join(', ')}.
-                </li>
-              )}
-              {ed.thesis && (
-                <li>
-                  <strong>{t.thesis}:</strong> {ed.thesis}
-                </li>
-              )}
-            </ul>
-            {ed.notes && <p class="muted">{ed.notes}</p>}
-          </article>
-        ))
-      }
+      {p.education.map((ed) => (
+        <article class="entry">
+          <div class="entry-head">
+            <h3>
+              {ed.title} · <span class="org">{ed.center}</span>
+            </h3>
+            <span class="date">{formatRange(ed.start, ed.end, lang, ed.expected)}</span>
+          </div>
+          <ul>
+            {ed.subjects && (
+              <li>
+                <strong>{t.subjects}:</strong> {ed.subjects.join(', ')}.
+              </li>
+            )}
+            {ed.thesis && (
+              <li>
+                <strong>{t.thesis}:</strong> {ed.thesis}
+              </li>
+            )}
+          </ul>
+          {ed.notes && <p class="muted">{ed.notes}</p>}
+        </article>
+      ))}
     </section>
 
     <section aria-labelledby="experiencia">
       <h2 id="experiencia">{t.experience}</h2>
       {p.experience.length === 0 && <p class="muted">{t.noExperience}</p>}
-      {
-        p.experience.map((e) => (
-          <article class="entry">
-            <div class="entry-head">
-              <h3>
-                {e.role} · <span class="org">{e.company}</span>
-              </h3>
-              <span class="date">{formatRange(e.start, e.end, lang)}</span>
-            </div>
-            <p class="muted">
-              {e.location}
-              {e.summary && ` — ${e.summary}`}
-            </p>
-            <ul>
-              {e.highlights.map((h) => (
-                <li>{h}</li>
+      {p.experience.map((e) => (
+        <article class="entry">
+          <div class="entry-head">
+            <h3>
+              {e.role} · <span class="org">{e.company}</span>
+            </h3>
+            <span class="date">{formatRange(e.start, e.end, lang)}</span>
+          </div>
+          <p class="muted">
+            {e.location}
+            {e.summary && ` — ${e.summary}`}
+          </p>
+          <ul>
+            {e.highlights.map((h) => (
+              <li>{h}</li>
+            ))}
+          </ul>
+          {e.tech.length > 0 && (
+            <ul class="tags" aria-label={t.tech}>
+              {e.tech.map((t) => (
+                <li>{t}</li>
               ))}
             </ul>
-            {e.tech.length > 0 && (
-              <ul class="tags" aria-label={t.tech}>
-                {e.tech.map((t) => (
-                  <li>{t}</li>
-                ))}
-              </ul>
-            )}
-          </article>
-        ))
-      }
+          )}
+        </article>
+      ))}
     </section>
 
     <section aria-labelledby="proyectos">
       <h2 id="proyectos">{t.projects}</h2>
-      {
-        p.projects.map((pr) => (
-          <article class="entry">
-            <div class="entry-head">
-              <h3>{pr.name}</h3>
-              <span class={`status status-${pr.status}`}>{statusLabel(pr.status, lang)}</span>
-            </div>
-            <p>{pr.summary}</p>
-            {pr.highlights.length > 0 && (
-              <ul>
-                {pr.highlights.map((h) => (
-                  <li>{h}</li>
-                ))}
-              </ul>
-            )}
-            <ul class="tags" aria-label={t.tech}>
-              {pr.tech.map((t) => (
-                <li>{t}</li>
+      {p.projects.map((pr) => (
+        <article class="entry">
+          <div class="entry-head">
+            <h3>{pr.name}</h3>
+            <span class={`status status-${pr.status}`}>{statusLabel(pr.status, lang)}</span>
+          </div>
+          <p>{pr.summary}</p>
+          {pr.highlights.length > 0 && (
+            <ul>
+              {pr.highlights.map((h) => (
+                <li>{h}</li>
               ))}
             </ul>
-            {(pr.repo || pr.demo) && (
-              <p class="links">
-                {pr.repo && <a href={pr.repo}>{t.code}</a>}
-                {pr.demo && <a href={pr.demo}>{t.demo}</a>}
-              </p>
-            )}
-          </article>
-        ))
-      }
+          )}
+          <ul class="tags" aria-label={t.tech}>
+            {pr.tech.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+          {(pr.repo || pr.demo) && (
+            <p class="links">
+              {pr.repo && <a href={pr.repo}>{t.code}</a>}
+              {pr.demo && <a href={pr.demo}>{t.demo}</a>}
+            </p>
+          )}
+        </article>
+      ))}
     </section>
 
     <section aria-labelledby="idiomas">
       <h2 id="idiomas">{t.languages}</h2>
       <ul class="plain">
-        {
-          p.languages.map((l) => (
-            <li>
-              <strong>{l.name}</strong> — {l.level}
-            </li>
-          ))
-        }
+        {p.languages.map((l) => (
+          <li>
+            <strong>{l.name}</strong> — {l.level}
+          </li>
+        ))}
       </ul>
     </section>
 
     <section aria-labelledby="conocimientos">
       <h2 id="conocimientos">{t.cvSkills}</h2>
       <div class="skill-grid">
-        {
-          p.skills.map((g) => (
-            <div class="skill-group">
-              <h3 style={`--c:${g.color}`}>{g.group}</h3>
-              <ul class="skills">
-                {g.items.map((s) => (
-                  <li>
-                    <span>{s.name}</span>
-                    <span class="meter" role="img" aria-label={t.level(s.level)}>
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <i class={n <= s.level ? 'on' : ''} />
-                      ))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
+        {p.skills.map((g) => (
+          <div class="skill-group">
+            <h3 style={`--c:${g.color}`}>{g.group}</h3>
+            <ul class="skills">
+              {g.items.map((s) => (
+                <li>
+                  <span>{s.name}</span>
+                  <span class="meter" role="img" aria-label={t.level(s.level)}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <i class={n <= s.level ? 'on' : ''} />
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
 
     <section aria-labelledby="datos">
       <h2 id="datos">{t.cvFacts}</h2>
       <dl class="facts">
-        {
-          p.facts.map((f) => (
-            <>
-              <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
-            </>
-          ))
-        }
+        {p.facts.map((f) => (
+          <>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </>
+        ))}
       </dl>
     </section>
   </main>
@@ -238,9 +236,9 @@ const p = await getPortfolioData(lang);
     cursor: pointer;
   }
   .tool-strong {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    color: var(--on-accent);
   }
 
   .cv {
@@ -362,10 +360,10 @@ const p = await getPortfolioData(lang);
     border: 1px solid currentColor;
   }
   .status-publicado {
-    color: #2e8b57;
+    color: var(--ok);
   }
   .status-en-progreso {
-    color: #c77d16;
+    color: var(--warn);
   }
   .status-planeado {
     color: var(--muted);

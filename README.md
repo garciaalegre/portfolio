@@ -18,12 +18,13 @@ npm run dev
 Abre http://localhost:4321 (habitación) y http://localhost:4321/cv/ (CV).
 La versión en inglés está en http://localhost:4321/en/ y http://localhost:4321/en/cv/.
 
-| Comando | Qué hace |
-|---|---|
-| `npm run dev` | Servidor de desarrollo con recarga en caliente |
-| `npm run build` | Genera el sitio estático en `dist/` |
-| `npm run preview` | Sirve `dist/` para probar el build |
-| `npm run check` | Comprobación de tipos (TypeScript + Astro) |
+| Comando           | Qué hace                                                  |
+| ----------------- | --------------------------------------------------------- |
+| `npm run dev`     | Servidor de desarrollo con recarga en caliente            |
+| `npm run build`   | Comprueba los tipos y genera el sitio estático en `dist/` |
+| `npm run preview` | Sirve `dist/` para probar el build                        |
+| `npm run check`   | Comprobación de tipos (TypeScript + Astro)                |
+| `npm run format`  | Formatea el código con Prettier                           |
 
 ## Personalizar (lo primero que tienes que hacer)
 
@@ -40,8 +41,8 @@ La versión en inglés está en http://localhost:4321/en/ y http://localhost:432
 
 ### Proyectos de GitHub automáticos
 
-Pon tu usuario en `profile.githubUser`. En cada *build* se consultan tus repos públicos y aparecen
-los que tengan el **topic `portfolio`** (en GitHub: repo → ⚙️ junto a *About* → *Topics*).
+Pon tu usuario en `profile.githubUser`. En cada _build_ se consultan tus repos públicos y aparecen
+los que tengan el **topic `portfolio`** (en GitHub: repo → ⚙️ junto a _About_ → _Topics_).
 Si la API falla, el build sigue con los proyectos escritos a mano.
 
 ## Cómo está hecho
@@ -67,7 +68,7 @@ src/
    └─ ui/                DialogBox, InfoPanel, TopBar
 ```
 
-- **Astro** genera HTML estático. La habitación es una *isla* React que solo se carga en `/`;
+- **Astro** genera HTML estático. La habitación es una _isla_ React que solo se carga en `/`;
   el CV no lleva JavaScript de React ni de Three.js.
 - **React Three Fiber + drei**: la escena es 100 % procedural (sin modelos que descargar).
   Cada objeto es un componente: puedes sustituir cualquiera por un `.glb` hecho en Blender.
@@ -89,7 +90,7 @@ las peticiones a ficheros estáticos no cuentan para ningún límite.
 El repo ya trae [wrangler.jsonc](wrangler.jsonc) (sirve `dist/`, usa `404.html` para rutas
 que no existen) y [public/_headers](public/_headers) con cabeceras de seguridad y caché.
 
-1. Cloudflare → *Compute* → *Workers & Pages* → *Create application* → *Import a repository*
+1. Cloudflare → _Compute_ → _Workers & Pages_ → _Create application_ → _Import a repository_
    → conecta GitHub y elige `garciaalegre/portfolio`.
 2. Configuración:
    - Nombre del proyecto: **`portfolio`** (tiene que coincidir con `name` de `wrangler.jsonc`)
@@ -97,20 +98,20 @@ que no existen) y [public/_headers](public/_headers) con cabeceras de seguridad 
    - Deploy command: `npx wrangler deploy`
    - Variable de build (opcional): `GITHUB_TOKEN`, un token sin permisos; solo evita el límite de
      la API de GitHub al leer tus repos con el topic `portfolio`.
-3. *Save and Deploy*. En un par de minutos tendrás la web en `portfolio.<tu-subdominio>.workers.dev`.
+3. _Save and Deploy_. En un par de minutos tendrás la web en `portfolio.<tu-subdominio>.workers.dev`.
 4. Dominio: el `.dev` tiene que estar **en Cloudflare como zona activa** (si lo compraste en
-   Cloudflare ya lo está; si no, añádelo con *Add a domain* y cambia los *nameservers* en tu
-   registrador). Luego, en el Worker → *Settings* → *Domains & Routes* → *Add* → *Custom Domain*
+   Cloudflare ya lo está; si no, añádelo con _Add a domain_ y cambia los _nameservers_ en tu
+   registrador). Luego, en el Worker → _Settings_ → _Domains & Routes_ → _Add_ → _Custom Domain_
    → `garciaalegre.dev` (y repite con `www.garciaalegre.dev`). Cloudflare crea el DNS y el
    certificado solo. Si ya había un `CNAME` en ese nombre, bórralo antes.
-5. Opcional: *Web Analytics* (gratis y sin cookies, así que no necesitas banner).
+5. Opcional: _Web Analytics_ (gratis y sin cookies, así que no necesitas banner).
 
 Cada `git push` a `main` vuelve a desplegar. Desde tu ordenador también puedes hacer
 `npx wrangler login` y `npm run deploy`.
 
 ### Alternativa: Vercel
 
-Importa el repo en vercel.com (detecta Astro solo) y añade el dominio en *Settings → Domains*.
+Importa el repo en vercel.com (detecta Astro solo) y añade el dominio en _Settings → Domains_.
 Ojo: el plan Hobby es para uso no comercial (un portfolio personal encaja).
 
 ### ¿Y Oracle Cloud Free?

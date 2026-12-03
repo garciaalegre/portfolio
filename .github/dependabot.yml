@@ -1,0 +1,28 @@
+# Dependabot: abre PRs con actualizaciones de dependencias.
+# Agrupadas para no recibir un PR por librería; las de seguridad llegan aparte y al momento.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # three.js, R3F y drei van de la mano: se actualizan juntos
+      3d:
+        patterns: ['three', '@types/three', '@react-three/*', 'camera-controls', 'maath']
+      astro:
+        patterns: ['astro', '@astrojs/*']
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+      tooling:
+        dependency-type: development
+    ignore:
+      # Las versiones mayores se prueban a mano (pueden romper la escena)
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

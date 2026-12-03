@@ -73,7 +73,11 @@ export function Bookshelf({ skills }: { skills: SkillGroup[] }) {
       <group position={[0.6, H + 0.08, 0]}>
         <Cyl args={[0.17, 0.13, 0.28]} position={[0, 0.14, 0]} color="#f4f1de" />
         {[0, 1, 2, 3, 4].map((i) => (
-          <mesh key={i} position={[Math.cos(i * 1.3) * 0.12, 0.3 + (i % 2) * 0.05, Math.sin(i * 1.3) * 0.12]} castShadow>
+          <mesh
+            key={i}
+            position={[Math.cos(i * 1.3) * 0.12, 0.3 + (i % 2) * 0.05, Math.sin(i * 1.3) * 0.12]}
+            castShadow
+          >
             <sphereGeometry args={[0.13, 10, 8]} />
             <Toon color={i % 2 ? '#4f9a5a' : '#6cbf6a'} />
           </mesh>

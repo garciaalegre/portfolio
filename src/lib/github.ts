@@ -42,8 +42,8 @@ export async function fetchGithubProjects(user: string): Promise<Project[]> {
         name: r.name,
         summary: r.description ?? '',
         highlights: [],
-        tech: [r.language, ...(r.topics ?? []).filter((t) => t !== PORTFOLIO_TOPIC)].filter(
-          (t): t is string => Boolean(t),
+        tech: [r.language, ...(r.topics ?? []).filter((t) => t !== PORTFOLIO_TOPIC)].filter((t): t is string =>
+          Boolean(t),
         ),
         status: 'publicado' as const,
         repo: r.html_url,
