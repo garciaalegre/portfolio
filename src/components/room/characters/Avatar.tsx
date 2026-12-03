@@ -2,10 +2,11 @@ import { Outlines } from '@react-three/drei';
 import { type ThreeElements, useFrame } from '@react-three/fiber';
 import { easing } from 'maath';
 import { useRef } from 'react';
-import { DataTexture, type Group, NearestFilter, RedFormat } from 'three';
+import { DataTexture, type Group, NearestFilter, Quaternion, RedFormat, Vector3 } from 'three';
 import type { AvatarLook } from '@/data/types';
 import { Ball, Capsule, INK, RBox, Toon } from '../materials';
 import { invalidateShadows } from '../shadows';
+import { Hair } from './Hair';
 import { useRoom } from '../store';
 
 /**
@@ -119,16 +120,7 @@ export function Avatar({ look }: { look: AvatarLook }) {
           <Skin r={0.08} position={[-0.41, -0.02, 0]} color={look.skin} />
           <Skin r={0.08} position={[0.41, -0.02, 0]} color={look.skin} />
 
-          {/*
-            Pelo corto pegado al cráneo: un casquete con la misma forma que la cabeza y
-            apenas 1 cm más grande (el contorno de tinta de la cabeza asoma justo por
-            encima y le hace de borde). Va inclinado hacia atrás: deja la frente libre,
-            queda por encima de las orejas y termina en la coronilla baja, sin llegar a la nuca.
-          */}
-          <mesh scale={HEAD_SCALE} rotation={[-0.2, 0, 0]}>
-            <sphereGeometry args={[HEAD_R + 0.01, 48, 32, 0, Math.PI * 2, 0, 1.25]} />
-            <Toon color={look.hair} />
-          </mesh>
+          <Hair color={look.hair} headR={HEAD_R} headScale={HEAD_SCALE} />
 
           {/* Cejas pobladas */}
           {[-0.14, 0.14].map((x) => (
@@ -166,21 +158,37 @@ export function Avatar({ look }: { look: AvatarLook }) {
                   <meshBasicMaterial color={INK} />
                 </mesh>
               ))}
-              {/* Puente y patillas */}
+              {/* Puente */}
               <mesh position={[0, 0.01, 0]}>
                 <boxGeometry args={[0.08, 0.02, 0.02]} />
                 <meshBasicMaterial color={INK} />
               </mesh>
-              {[-1, 1].map((side) => (
-                <mesh key={side} position={[side * 0.335, 0.01, -0.18]} rotation={[0, side * 1.15, 0]}>
-                  <boxGeometry args={[0.4, 0.018, 0.018]} />
-                  <meshBasicMaterial color={INK} />
-                </mesh>
-              ))}
             </group>
           )}
+          {/* Patillas: de la montura hacia atrás, pegadas al lateral de la cabeza, hasta apoyarse en la oreja */}
+          {look.glasses &&
+            [-1, 1].map((side) => (
+              <group key={side}>
+                <Bar from={[side * 0.245, 0.03, 0.4]} to={[side * 0.34, 0.035, 0.3]} />
+                <Bar from={[side * 0.34, 0.035, 0.3]} to={[side * 0.45, 0.07, -0.02]} />
+              </group>
+            ))}
         </group>
       </group>
     </group>
+  );
+}
+
+/** Varilla fina entre dos puntos (para las patillas de las gafas). */
+function Bar({ from, to, r = 0.011 }: { from: [number, number, number]; to: [number, number, number]; r?: number }) {
+  const a = new Vector3(...from);
+  const b = new Vector3(...to);
+  const d = b.clone().sub(a);
+  const q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), d.clone().normalize());
+  return (
+    <mesh position={a.add(b).multiplyScalar(0.5)} quaternion={q}>
+      <cylinderGeometry args={[r, r, d.length(), 6]} />
+      <meshBasicMaterial color={INK} />
+    </mesh>
   );
 }
