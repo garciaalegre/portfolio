@@ -1,0 +1,3 @@
+# Muchos rastreadores prueban /sitemap.xml antes de leer robots.txt;
+# Astro genera el mapa del sitio como /sitemap-index.xml
+/sitemap.xml /sitemap-index.xml 301
